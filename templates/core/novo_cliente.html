@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="max-w-lg mx-auto bg-white p-6 rounded-xl shadow">
+    <h1 class="text-2xl font-bold mb-4">Novo Cliente</h1>
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div><label class="block text-sm font-medium text-gray-700">Nome</label>{{ form.nome }}</div>
+        <div><label class="block text-sm font-medium text-gray-700">Telefone</label>{{ form.telefone }}</div>
+        <div><label class="block text-sm font-medium text-gray-700">E-mail</label>{{ form.email }}</div>
+        <div><label class="block text-sm font-medium text-gray-700">Endereço</label>{{ form.endereco }}</div>
+        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-xl hover:bg-blue-700">Salvar</button>
+    </form>
+</div>
+{% endblock %}

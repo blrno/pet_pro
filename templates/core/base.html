@@ -1,0 +1,28 @@
+l<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <!-- ... seus metadados e imports ... -->
+</head>
+<!-- CORREÇÃO AQUI: overflow-x-hidden evita a rolagem horizontal -->
+<body class="bg-gray-100 min-h-screen overflow-x-hidden">
+    
+    <nav class="bg-white shadow p-4">
+        <!-- Centraliza o conteúdo da navbar e alinha com o conteúdo principal -->
+        <div class="max-w-lg mx-auto flex justify-between items-center">
+            <a href="{% url 'dashboard' %}" class="font-bold text-xl text-blue-600">PetFlow</a>
+            <!-- ... links do menu ... -->
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="max-w-4xl mx-auto mt-4 px-4">
+        <!-- ... mensagens ... -->
+    </div>
+    {% endif %}
+
+    <!-- CORREÇÃO AQUI: Centraliza o conteúdo principal e limita a largura -->
+    <main class="max-w-lg mx-auto px-4 py-4">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

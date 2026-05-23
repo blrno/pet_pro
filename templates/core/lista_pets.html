@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Pets</h1>
+<a href="{% url 'novo_pet' %}" class="bg-blue-600 text-white px-4 py-2 rounded-xl mb-4 inline-block hover:bg-blue-700">+ Novo</a>
+<div class="grid gap-4 mt-4">
+    {% for p in pets %}
+        <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
+            <div>
+                <p class="font-bold">{{ p.nome }} ({{ p.especie }})</p>
+                <p class="text-gray-600">Dono: {{ p.cliente.nome }}</p>
+            </div>
+            <div class="space-x-2">
+                <a href="{% url 'editar_pet' p.pk %}" class="text-blue-600">Editar</a>
+                <a href="{% url 'excluir_pet' p.pk %}" class="text-red-600">Excluir</a>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-gray-500">Nenhum pet cadastrado.</p>
+    {% endfor %}
+</div>
+{% endblock %}

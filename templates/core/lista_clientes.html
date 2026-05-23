@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Clientes</h1>
+<a href="{% url 'novo_cliente' %}" class="bg-blue-600 text-white px-4 py-2 rounded-xl mb-4 inline-block hover:bg-blue-700">+ Novo</a>
+<div class="grid gap-4 mt-4">
+    {% for c in clientes %}
+        <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
+            <div>
+                <p class="font-bold">{{ c.nome }}</p>
+                <p class="text-gray-600">{{ c.telefone }}</p>
+            </div>
+            <div class="space-x-2">
+                <a href="{% url 'editar_cliente' c.pk %}" class="text-blue-600">Editar</a>
+                <a href="{% url 'excluir_cliente' c.pk %}" class="text-red-600">Excluir</a>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-gray-500">Nenhum cliente cadastrado.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="max-w-lg mx-auto bg-white p-6 rounded-xl shadow">
+    <h1 class="text-2xl font-bold mb-4">Editar Pet</h1>
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        <div><label class="block text-sm font-medium text-gray-700">Nome</label>{{ form.nome }}</div>
+        <div><label class="block text-sm font-medium text-gray-700">Espécie</label>{{ form.especie }}</div>
+        <div><label class="block text-sm font-medium text-gray-700">Raça</label>{{ form.raca }}</div>
+        <div><label class="block text-sm font-medium text-gray-700">Idade</label>{{ form.idade }}</div>
+        <div><label class="block text-sm font-medium text-gray-700">Foto do pet</label>{{ form.foto }}</div>
+        {% if form.instance.foto %}
+            <img src="{{ form.instance.foto.url }}" alt="Foto atual" class="w-32 h-32 rounded-xl object-cover">
+        {% endif %}
+        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-xl hover:bg-blue-700">Atualizar</button>
+    </form>
+</div>
+{% endblock %}
