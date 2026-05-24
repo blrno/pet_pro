@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetFlow | Criar Conta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm">
+        <h2 class="text-2xl font-bold text-center mb-6">Criar Conta</h2>
+        
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4">
+            <p class="text-sm font-semibold text-blue-800 mb-1">🔒 Requisitos da senha:</p>
+            <ul class="text-xs text-blue-700 space-y-1 list-disc list-inside">
+                <li>Mínimo 8 caracteres</li>
+                <li>1 letra maiúscula</li>
+                <li>1 letra minúscula</li>
+                <li>1 número</li>
+                <li>1 caractere especial (ex: @, #, $)</li>
+            </ul>
+        </div>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Usuário (máx. 12 caracteres)</label>
+                <input type="text" name="username" maxlength="12" required 
+                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-xs"
+                    placeholder="Máximo 12 caracteres">
+                {% if form.username.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+                <input type="email" name="email" required 
+                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-xs"
+                    placeholder="seu@email.com">
+                {% if form.email.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                <input type="password" name="password1" required 
+                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-xs"
+                    placeholder="Mín. 8 caracteres, 1 maiúscula, 1 número, 1 especial">
+                <p class="text-xs text-gray-500 mt-1">Ex: Abc@1234 (use @, #, $, %, &amp;)</p>
+                {% if form.password1.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.password1.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Confirmar Senha</label>
+                <input type="password" name="password2" required 
+                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-xs"
+                    placeholder="Repita a senha">
+                {% if form.password2.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.password2.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">Registrar</button>
+        </form>
+        
+        <p class="mt-6 text-center text-sm text-gray-600">Já tem conta? <a href="{% url 'login' %}" class="text-blue-600 font-bold">Faça login</a></p>
+    </div>
+</body>
+</html>

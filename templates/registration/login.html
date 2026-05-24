@@ -10,50 +10,127 @@
         .chat-widget { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
         .chat-popup { width: 320px; height: 400px; display: none; }
         .chat-popup.active { display: flex; }
+        body {
+            background-color: #fef7e0;
+            background-image:
+                radial-gradient(circle at 15% 85%, rgba(180, 130, 80, 0.12) 2px, transparent 2px),
+                radial-gradient(circle at 85% 70%, rgba(180, 130, 80, 0.12) 3px, transparent 3px),
+                radial-gradient(circle at 70% 20%, rgba(180, 130, 80, 0.10) 2px, transparent 2px),
+                radial-gradient(circle at 25% 40%, rgba(180, 130, 80, 0.10) 4px, transparent 4px),
+                repeating-linear-gradient(45deg, rgba(200,180,140,0.06) 0px, rgba(200,180,140,0.06) 12px, transparent 12px, transparent 24px);
+        }
+        .pets-deco {
+            position: fixed;
+            font-size: 3.5rem;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
-    
-    <!-- LOGIN -->
-    <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm">
-        <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">PetFlow</h2>
+<body class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+
+    <!-- Pets decorativos -->
+    <div class="pets-deco" style="top: 5%; left: 3%;">🐶</div>
+    <div class="pets-deco" style="top: 12%; right: 5%;">🐱</div>
+    <div class="pets-deco" style="bottom: 8%; left: 6%;">🐕</div>
+    <div class="pets-deco" style="bottom: 15%; right: 4%;">🐈</div>
+    <div class="pets-deco" style="top: 40%; left: 1%; font-size: 2.8rem;">🐩</div>
+    <div class="pets-deco" style="top: 55%; right: 2%; font-size: 2.5rem;">🐈‍⬛</div>
+
+    <!-- Cartão de login -->
+    <div class="bg-white/95 backdrop-blur-sm p-8 rounded-3xl shadow-xl w-full max-w-sm relative z-10 border border-orange-100">
+        
+        <!-- Título e slogan -->
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-black text-amber-600 tracking-tight">🐾 PetFlow 🐾</h2>
+            <p class="text-sm text-gray-500 mt-2 italic">"Seu pet merece o melhor!"</p>
+        </div>
+
+        <!-- Mensagem de erro -->
+        {% if form.errors %}
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                Usuário ou senha incorretos. Tente novamente.
+            </div>
+        {% endif %}
+
+        <!-- Formulário -->
         <form method="post" action="{% url 'login' %}" class="space-y-4">
             {% csrf_token %}
-            <input type="text" name="username" placeholder="Usuário" required class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500">
-            <input type="password" name="password" placeholder="Senha" required class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500">
-            <div class="text-right">
-                <a href="{% url 'password_reset' %}" class="text-sm text-gray-500 hover:text-blue-600">Esqueceu sua senha?</a>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Usuário</label>
+                <input type="text" name="username" placeholder="Usuário" required
+                    class="w-full px-4 py-3 bg-orange-50 rounded-xl border border-orange-200 outline-none focus:ring-2 focus:ring-amber-400">
             </div>
-            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">Entrar</button>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
+                <div class="relative">
+                    <input type="password" name="password" id="id_password" placeholder="Senha" required
+                        class="w-full px-4 py-3 pr-12 bg-orange-50 rounded-xl border border-orange-200 outline-none focus:ring-2 focus:ring-amber-400">
+                    <button type="button" onclick="togglePassword()"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                        <i id="eye" class="far fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lembrar meu usuário CENTRALIZADO com estilo inline -->
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                <label style="display: flex; align-items: center; color: #4b5563; cursor: pointer; margin-bottom: 4px;">
+                    <input type="checkbox" name="remember" style="margin-right: 0.5rem; height: 1rem; width: 1rem; color: #f59e0b; border: 1px solid #d1d5db; border-radius: 0.25rem;">
+                    Lembrar meu usuário
+                </label>
+                <a href="{% url 'password_reset' %}" style="color: #6b7280; font-size: 0.875rem;">Esqueceu sua senha?</a>
+            </div>
+
+            <button type="submit" class="w-full bg-amber-500 text-white py-3 rounded-xl font-bold hover:bg-amber-600 transition shadow-lg shadow-amber-200">
+                Entrar
+            </button>
         </form>
         <p class="mt-6 text-center text-sm text-gray-600">
-            Novo por aqui? <a href="{% url 'register' %}" class="text-blue-600 font-bold">Crie sua conta</a>
+            Novo por aqui? <a href="{% url 'register' %}" class="text-amber-600 font-bold">Crie sua conta</a>
         </p>
     </div>
 
-    <!-- CHAT FLUTUANTE -->
+    <!-- Chat flutuante -->
     <div class="chat-widget">
-        <button id="chat-toggle" class="bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl hover:bg-blue-700 transition">
+        <button id="chat-toggle" class="bg-amber-500 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl hover:bg-amber-600 transition">
             <i class="fas fa-paw"></i>
         </button>
         <div id="chat-popup" class="chat-popup flex-col bg-white rounded-xl shadow-2xl mt-4 overflow-hidden">
-            <div class="bg-blue-600 text-white px-4 py-3 flex justify-between items-center">
+            <div class="bg-amber-500 text-white px-4 py-3 flex justify-between items-center">
                 <span class="font-bold">🐾 PetCare AI</span>
                 <button id="chat-close" class="text-white hover:text-gray-200">&times;</button>
             </div>
             <div id="chat-public-messages" class="flex-1 overflow-y-auto p-4 space-y-3">
-                <div class="text-left text-sm text-blue-900 bg-blue-100 rounded-xl px-4 py-2">
+                <div class="text-left text-sm text-amber-900 bg-amber-100 rounded-xl px-4 py-2">
                     Olá! Posso tirar dúvidas sobre pets. Como posso ajudar?
                 </div>
             </div>
             <div class="p-4 border-t flex gap-2">
-                <input type="text" id="chat-public-input" placeholder="Digite sua dúvida..." class="flex-1 px-3 py-2 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
-                <button id="chat-public-send" class="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-blue-700">Enviar</button>
+                <input type="text" id="chat-public-input" placeholder="Digite sua dúvida..." class="flex-1 px-3 py-2 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-amber-400">
+                <button id="chat-public-send" class="bg-amber-500 text-white px-4 py-2 rounded-xl text-sm hover:bg-amber-600">Enviar</button>
             </div>
         </div>
     </div>
 
     <script>
+        function togglePassword() {
+            const field = document.getElementById('id_password');
+            const icon = document.getElementById('eye');
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
         const toggle = document.getElementById('chat-toggle');
         const popup = document.getElementById('chat-popup');
         const close = document.getElementById('chat-close');
@@ -67,7 +144,7 @@
         function addMessage(text, role) {
             const div = document.createElement('div');
             div.className = 'text-sm ' + (role === 'user' ? 'text-right' : 'text-left');
-            div.innerHTML = `<span class="inline-block ${role === 'user' ? 'bg-green-100 text-green-900' : 'bg-blue-100 text-blue-900'} rounded-xl px-4 py-2 max-w-[85%]">${text}</span>`;
+            div.innerHTML = `<span class="inline-block ${role === 'user' ? 'bg-green-100 text-green-900' : 'bg-amber-100 text-amber-900'} rounded-xl px-4 py-2 max-w-[85%]">${text}</span>`;
             messagesDiv.appendChild(div);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }

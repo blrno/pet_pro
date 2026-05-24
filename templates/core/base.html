@@ -1,28 +1,80 @@
-l<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <!-- ... seus metadados e imports ... -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetFlow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #fef7e0;
+            background-image:
+                radial-gradient(circle at 15% 85%, rgba(180, 130, 80, 0.12) 2px, transparent 2px),
+                radial-gradient(circle at 85% 70%, rgba(180, 130, 80, 0.12) 3px, transparent 3px),
+                radial-gradient(circle at 70% 20%, rgba(180, 130, 80, 0.10) 2px, transparent 2px),
+                radial-gradient(circle at 25% 40%, rgba(180, 130, 80, 0.10) 4px, transparent 4px),
+                repeating-linear-gradient(45deg, rgba(200,180,140,0.06) 0px, rgba(200,180,140,0.06) 12px, transparent 12px, transparent 24px);
+        }
+        .pets-deco {
+            position: fixed;
+            font-size: 3.5rem;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
+    </style>
 </head>
-<!-- CORREÇÃO AQUI: overflow-x-hidden evita a rolagem horizontal -->
-<body class="bg-gray-100 min-h-screen overflow-x-hidden">
-    
-    <nav class="bg-white shadow p-4">
-        <!-- Centraliza o conteúdo da navbar e alinha com o conteúdo principal -->
-        <div class="max-w-lg mx-auto flex justify-between items-center">
-            <a href="{% url 'dashboard' %}" class="font-bold text-xl text-blue-600">PetFlow</a>
-            <!-- ... links do menu ... -->
+<body class="min-h-screen text-gray-800 relative overflow-x-hidden">
+
+    <div class="pets-deco" style="top: 5%; left: 3%;">🐶</div>
+    <div class="pets-deco" style="top: 12%; right: 5%;">🐱</div>
+    <div class="pets-deco" style="bottom: 8%; left: 6%;">🐕</div>
+    <div class="pets-deco" style="bottom: 15%; right: 4%;">🐈</div>
+    <div class="pets-deco" style="top: 40%; left: 1%; font-size: 2.8rem;">🐩</div>
+    <div class="pets-deco" style="top: 55%; right: 2%; font-size: 2.5rem;">🐈‍⬛</div>
+
+    <nav class="bg-amber-500 border-b border-amber-400 sticky top-0 z-50 h-14 flex items-center shadow-md">
+        <div class="max-w-4xl mx-auto px-4 w-full flex items-center justify-between">
+            <a href="{% url 'dashboard' %}" class="text-xl sm:text-2xl font-black text-white tracking-tight flex-shrink-0">🐾 PetFlow</a>
+            <div class="flex items-center gap-x-1 sm:gap-x-3 text-xs sm:text-sm font-medium text-white/90 overflow-x-auto whitespace-nowrap">
+                <!-- INÍCIO E PERFIL PRIMEIRO -->
+                <a href="{% url 'dashboard' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-home"></i><span class="hidden sm:inline ml-1">Início</span></a>
+                <a href="{% url 'lista_clientes' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-user-circle"></i><span class="hidden sm:inline ml-1">Perfil</span></a>
+                <!-- DEMAIS LINKS -->
+                <a href="{% url 'lista_agendamentos' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-calendar-alt"></i><span class="hidden sm:inline ml-1">Agenda</span></a>
+                <a href="{% url 'lista_pets' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-paw"></i><span class="hidden sm:inline ml-1">Pets</span></a>
+                <a href="{% url 'lista_servicos' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-cut"></i><span class="hidden sm:inline ml-1">Serviços</span></a>
+                <a href="{% url 'chat_view' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-robot"></i><span class="hidden sm:inline ml-1">Chat IA</span></a>
+                <!-- FOTO DO PERFIL (se existir) -->
+                {% if user.is_authenticated and user.cliente.foto %}
+                    <img src="{{ user.cliente.foto.url }}" class="w-7 h-7 rounded-full border-2 border-white object-cover" alt="Foto">
+                {% else %}
+                    <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white text-xs"><i class="fas fa-user"></i></span>
+                {% endif %}
+                <!-- SAIR -->
+                <button onclick="document.getElementById('logout-form').submit()" class="text-red-200 hover:text-white transition px-1 py-1 bg-transparent border-0 cursor-pointer"><i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline ml-1">Sair</span></button>
+                <form id="logout-form" action="{% url 'logout' %}" method="post" class="hidden">
+                    {% csrf_token %}
+                </form>
+            </div>
         </div>
     </nav>
 
     {% if messages %}
-    <div class="max-w-4xl mx-auto mt-4 px-4">
-        <!-- ... mensagens ... -->
+    <div class="max-w-4xl mx-auto mt-4 px-4 relative z-10">
+        {% for msg in messages %}
+            <div class="p-4 rounded-xl {% if msg.tags == 'success' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                {{ msg }}
+            </div>
+        {% endfor %}
     </div>
     {% endif %}
 
-    <!-- CORREÇÃO AQUI: Centraliza o conteúdo principal e limita a largura -->
-    <main class="max-w-lg mx-auto px-4 py-4">
+    <main class="max-w-2xl mx-auto px-4 py-6 relative z-10">
         {% block content %}{% endblock %}
     </main>
+
 </body>
 </html>

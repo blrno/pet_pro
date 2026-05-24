@@ -1,21 +1,31 @@
 {% extends 'core/base.html' %}
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Clientes</h1>
-<a href="{% url 'novo_cliente' %}" class="bg-blue-600 text-white px-4 py-2 rounded-xl mb-4 inline-block hover:bg-blue-700">+ Novo</a>
-<div class="grid gap-4 mt-4">
-    {% for c in clientes %}
-        <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
-            <div>
-                <p class="font-bold">{{ c.nome }}</p>
-                <p class="text-gray-600">{{ c.telefone }}</p>
-            </div>
-            <div class="space-x-2">
-                <a href="{% url 'editar_cliente' c.pk %}" class="text-blue-600">Editar</a>
-                <a href="{% url 'excluir_cliente' c.pk %}" class="text-red-600">Excluir</a>
-            </div>
-        </div>
-    {% empty %}
-        <p class="text-gray-500">Nenhum cliente cadastrado.</p>
-    {% endfor %}
+<div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900">Meu Perfil</h1>
+    <p class="text-gray-500">Seus dados pessoais.</p>
 </div>
+
+{% with cliente=clientes.0 %}
+<div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm max-w-lg mx-auto">
+    <div class="flex items-center space-x-6 mb-6">
+        <div class="flex-shrink-0">
+            {% if cliente.foto %}
+                <img src="{{ cliente.foto.url }}" alt="Foto de perfil" class="w-20 h-20 rounded-full object-cover border-4 border-amber-300 shadow">
+            {% else %}
+                <div class="w-20 h-20 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-3xl border-4 border-amber-300 shadow">
+                    <i class="fas fa-user"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-gray-800">{{ cliente.nome }}</p>
+            <p class="text-sm text-gray-500">{{ cliente.telefone }}</p>
+            <p class="text-sm text-gray-500">{{ cliente.email }}</p>
+        </div>
+    </div>
+    <a href="{% url 'editar_cliente' user.cliente.pk %}" class="inline-block bg-amber-500 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-amber-600 transition shadow-lg shadow-amber-200">
+        <i class="fas fa-edit mr-2"></i>Ajustar seu perfil
+    </a>
+</div>
+{% endwith %}
 {% endblock %}

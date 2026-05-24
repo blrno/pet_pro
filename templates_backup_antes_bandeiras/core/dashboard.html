@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900">Olá, bem-vindo!</h1>
+    <p class="text-gray-500">Aqui está o resumo do seu dia.</p>
+</div>
+
+<div class="grid grid-cols-2 gap-4 mb-10">
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-gray-400 text-xs uppercase font-bold">Agendados</p>
+        <p class="text-3xl font-black text-yellow-600">{{ total_agendados }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-gray-400 text-xs uppercase font-bold">Concluídos</p>
+        <p class="text-3xl font-black text-green-600">{{ total_concluidos }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-gray-400 text-xs uppercase font-bold">Cancelados</p>
+        <p class="text-3xl font-black text-red-600">{{ total_cancelados }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <p class="text-gray-400 text-xs uppercase font-bold">Clientes / Pets</p>
+        <p class="text-3xl font-black text-blue-600">{{ total_clientes }} / {{ total_pets }}</p>
+    </div>
+</div>
+
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-xl font-bold">Agendamentos de Hoje</h2>
+    <a href="{% url 'novo_agendamento' %}" class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">
+        + Novo
+    </a>
+</div>
+
+<div class="space-y-4">
+    {% for a in agendamentos %}
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-all flex justify-between items-center">
+            <div>
+                <p class="font-bold text-lg">{{ a.pet.nome }}</p>
+                <p class="text-sm text-gray-500">{{ a.servico.nome }} • {{ a.hora }}</p>
+                <span class="inline-block mt-2 text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded-lg
+                    {% if a.status == 'agendado' %}bg-yellow-50 text-yellow-700
+                    {% elif a.status == 'concluido' %}bg-green-50 text-green-700
+                    {% else %}bg-red-50 text-red-700{% endif %}">
+                    {{ a.get_status_display }}
+                </span>
+            </div>
+            <div class="flex flex-col gap-2 text-right">
+                <a href="{% url 'editar_agendamento' a.pk %}" class="text-xs font-bold text-blue-600">EDITAR</a>
+                <a href="{% url 'excluir_agendamento' a.pk %}" class="text-xs font-bold text-red-500">EXCLUIR</a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
+            <p class="text-gray-400">Nenhum agendamento para hoje.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

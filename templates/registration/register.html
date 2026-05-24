@@ -5,58 +5,378 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PetFlow | Criar Conta</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #fef7e0;
+            background-image:
+                radial-gradient(circle at 15% 85%, rgba(180, 130, 80, 0.12) 2px, transparent 2px),
+                radial-gradient(circle at 85% 70%, rgba(180, 130, 80, 0.12) 3px, transparent 3px),
+                radial-gradient(circle at 70% 20%, rgba(180, 130, 80, 0.10) 2px, transparent 2px),
+                radial-gradient(circle at 25% 40%, rgba(180, 130, 80, 0.10) 4px, transparent 4px),
+                repeating-linear-gradient(45deg, rgba(200,180,140,0.06) 0px, rgba(200,180,140,0.06) 12px, transparent 12px, transparent 24px);
+        }
+        .pets-deco {
+            position: fixed;
+            font-size: 3.5rem;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
+        .validation-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 2;
+        }
+        .input-wrapper { position: relative; }
+        .check { color: #16a34a; }
+        .cross { color: #dc2626; }
+    </style>
 </head>
-<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm">
-        <h2 class="text-2xl font-bold text-center mb-6">Criar Conta</h2>
-        
-        <!-- Requisitos da senha -->
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4">
-            <p class="text-sm font-semibold text-blue-800 mb-1">🔒 Requisitos da senha:</p>
-            <ul class="text-xs text-blue-700 space-y-1 list-disc list-inside">
-                <li>Mínimo 8 caracteres</li>
-                <li>1 maiúscula, 1 minúscula</li>
-                <li>1 número</li>
-                <li>1 caractere especial (!@#$)</li>
+<body class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+
+    <div class="pets-deco" style="top: 5%; left: 3%;">🐶</div>
+    <div class="pets-deco" style="top: 12%; right: 5%;">🐱</div>
+    <div class="pets-deco" style="bottom: 8%; left: 6%;">🐕</div>
+    <div class="pets-deco" style="bottom: 15%; right: 4%;">🐈</div>
+    <div class="pets-deco" style="top: 40%; left: 1%; font-size: 2.8rem;">🐩</div>
+    <div class="pets-deco" style="top: 55%; right: 2%; font-size: 2.5rem;">🐈‍⬛</div>
+
+    <div class="bg-white/95 backdrop-blur-sm p-6 sm:p-8 rounded-3xl shadow-xl w-full max-w-sm relative z-10 border border-orange-100 max-h-[90vh] overflow-y-auto">
+
+        <div class="text-center mb-4 sm:mb-6">
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight">🐾 Criar Conta 🐾</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1 sm:mt-2 italic">Faça parte da família PetFlow</p>
+        </div>
+
+        <!-- Exibe erros gerais do formulário (ex: senha não confere) -->
+        {% if form.non_field_errors %}
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 sm:p-3 mb-3 sm:mb-4" id="password-rules">
+            <p class="text-xs sm:text-sm font-semibold text-amber-800 mb-1">🔒 Requisitos da senha:</p>
+            <ul class="text-[10px] sm:text-xs text-amber-700 space-y-0.5 list-disc list-inside" id="rules-list">
+                <li id="rule-length"><span class="cross">✗</span> Mín. 8 caracteres</li>
+                <li id="rule-upper"><span class="cross">✗</span> 1 maiúscula</li>
+                <li id="rule-lower"><span class="cross">✗</span> 1 minúscula</li>
+                <li id="rule-digit"><span class="cross">✗</span> 1 número</li>
+                <li id="rule-special"><span class="cross">✗</span> 1 especial (!@#$%&*)</li>
             </ul>
         </div>
-        
-        <form method="post" class="space-y-4">
+
+        <form method="post" id="register-form" class="space-y-3 sm:space-y-4" novalidate autocomplete="off">
             {% csrf_token %}
-            
+
+            <!-- Usuário -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Usuário</label>
-                <input type="text" name="username" maxlength="12" required 
-                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-[10px]"
-                    placeholder="Máximo 12 caracteres">
+                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Usuário</label>
+                <div class="input-wrapper">
+                    <input type="text" name="username" id="id_username" maxlength="12" required autocomplete="off"
+                        class="w-full px-3 py-2 sm:px-4 sm:py-3 pr-8 bg-orange-50 rounded-xl border outline-none focus:ring-2 focus:ring-amber-400 placeholder:text-gray-400 placeholder:text-[10px] sm:placeholder:text-xs"
+                        placeholder="Seu @pet" value="{{ form.username.value|default:'' }}">
+                    <span id="username-icon" class="validation-icon hidden" style="right: 10px;"></span>
+                </div>
+                <p class="text-[10px] text-gray-500 mt-0.5"><i class="fas fa-paw mr-1"></i>Máx. 12, sem espaços. Letras, números e sublinhados.</p>
+                <p id="username-error" class="text-red-500 text-[10px] mt-0.5 hidden"></p>
+                {% if form.username.errors %}
+                    <p class="text-red-500 text-[10px] mt-0.5">{{ form.username.errors.0 }}</p>
+                {% endif %}
             </div>
-            
+
+            <!-- E-mail -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-                <input type="email" name="email" required 
-                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-[10px]"
-                    placeholder="seu@email.com">
+                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">E-mail</label>
+                <div class="input-wrapper">
+                    <input type="email" name="email" id="id_email" required autocomplete="off"
+                        class="w-full px-3 py-2 sm:px-4 sm:py-3 pr-8 bg-orange-50 rounded-xl border outline-none focus:ring-2 focus:ring-amber-400 placeholder:text-gray-400 placeholder:text-[10px] sm:placeholder:text-xs"
+                        placeholder="seu@email.com" value="{{ form.email.value|default:'' }}">
+                    <span id="email-icon" class="validation-icon hidden" style="right: 10px;"></span>
+                </div>
+                <p id="email-error" class="text-red-500 text-[10px] mt-0.5 hidden"></p>
+                {% if form.email.errors %}
+                    <p class="text-red-500 text-[10px] mt-0.5">{{ form.email.errors.0 }}</p>
+                {% endif %}
             </div>
-            
+
+            <!-- Senha -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
-                <input type="password" name="password1" required 
-                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-[10px]"
-                    placeholder="Mín. 8 chars, 1 maiúsc., 1 núm., 1 esp.">
-                <p class="text-[10px] text-gray-500 mt-1">Ex: Abc@1234</p>
+                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" name="password1" id="id_password1" required autocomplete="new-password"
+                        class="w-full px-3 py-2 sm:px-4 sm:py-3 pr-20 sm:pr-24 bg-orange-50 rounded-xl border outline-none focus:ring-2 focus:ring-amber-400 placeholder:text-gray-400 placeholder:text-[10px] sm:placeholder:text-xs"
+                        placeholder="Ex: Abc@123">
+                    <span id="password1-icon" class="validation-icon hidden" style="right: 38px; sm:right: 46px;"></span>
+                    <button type="button" onclick="togglePassword('id_password1', 'eye1')"
+                        class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                        <i id="eye1" class="far fa-eye text-sm"></i>
+                    </button>
+                </div>
+                <p id="password1-error" class="text-red-500 text-[10px] mt-0.5 hidden"></p>
+                {% if form.password1.errors %}
+                    <p class="text-red-500 text-[10px] mt-0.5">{{ form.password1.errors.0 }}</p>
+                {% endif %}
             </div>
-            
+
+            <!-- Confirmar Senha -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Confirmar Senha</label>
-                <input type="password" name="password2" required 
-                    class="w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-[10px]"
-                    placeholder="Repita a senha">
+                <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Confirmar Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" name="password2" id="id_password2" required autocomplete="new-password"
+                        class="w-full px-3 py-2 sm:px-4 sm:py-3 pr-20 sm:pr-24 bg-orange-50 rounded-xl border outline-none focus:ring-2 focus:ring-amber-400 placeholder:text-gray-400 placeholder:text-[10px] sm:placeholder:text-xs"
+                        placeholder="Repita a senha">
+                    <span id="password2-icon" class="validation-icon hidden" style="right: 38px; sm:right: 46px;"></span>
+                    <button type="button" onclick="togglePassword('id_password2', 'eye2')"
+                        class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                        <i id="eye2" class="far fa-eye text-sm"></i>
+                    </button>
+                </div>
+                <p id="password2-error" class="text-red-500 text-[10px] mt-0.5 hidden"></p>
+                {% if form.password2.errors %}
+                    <p class="text-red-500 text-[10px] mt-0.5">{{ form.password2.errors.0 }}</p>
+                {% endif %}
             </div>
-            
-            <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">Registrar</button>
+
+            <button type="submit" class="w-full bg-amber-500 text-white py-2.5 sm:py-3 rounded-xl font-bold hover:bg-amber-600 transition shadow-lg shadow-amber-200 text-sm sm:text-base">
+                Registrar
+            </button>
         </form>
-        
-        <p class="mt-6 text-center text-sm text-gray-600">Já tem conta? <a href="{% url 'login' %}" class="text-blue-600 font-bold">Faça login</a></p>
+
+        <p class="mt-4 sm:mt-6 mb-2 text-center text-[10px] sm:text-sm text-gray-600">
+            Já tem conta? <a href="{% url 'login' %}" class="text-amber-600 font-bold">Faça login</a>
+        </p>
     </div>
+
+    <script>
+        const usernameInput = document.getElementById('id_username');
+        const emailInput = document.getElementById('id_email');
+        const password1Input = document.getElementById('id_password1');
+        const password2Input = document.getElementById('id_password2');
+        const usernameError = document.getElementById('username-error');
+        const emailError = document.getElementById('email-error');
+        const password1Error = document.getElementById('password1-error');
+        const password2Error = document.getElementById('password2-error');
+        const usernameIcon = document.getElementById('username-icon');
+        const emailIcon = document.getElementById('email-icon');
+        const password1Icon = document.getElementById('password1-icon');
+        const password2Icon = document.getElementById('password2-icon');
+
+        function showIcon(iconElement, type) {
+            iconElement.classList.remove('hidden');
+            if (type === 'valid') {
+                iconElement.className = 'validation-icon check';
+                iconElement.innerHTML = '✓';
+            } else if (type === 'invalid') {
+                iconElement.className = 'validation-icon cross';
+                iconElement.innerHTML = '✗';
+            } else if (type === 'loading') {
+                iconElement.className = 'validation-icon';
+                iconElement.style.color = '#6b7280';
+                iconElement.innerHTML = '⏳';
+            }
+        }
+        function hideIcon(iconElement) {
+            iconElement.classList.add('hidden');
+        }
+
+        function validateUsername() {
+            const value = usernameInput.value.trim();
+            if (value.length === 0) {
+                showError(usernameError, 'O usuário é obrigatório.');
+                hideIcon(usernameIcon);
+                return false;
+            }
+            if (value.length > 12) {
+                showError(usernameError, 'Máximo 12 caracteres.');
+                showIcon(usernameIcon, 'invalid');
+                return false;
+            }
+            if (/\s/.test(value)) {
+                showError(usernameError, 'Não pode conter espaços.');
+                showIcon(usernameIcon, 'invalid');
+                return false;
+            }
+            if (!/^[a-zA-Z0-9_]+$/.test(value)) {
+                showError(usernameError, 'Use apenas letras, números e sublinhados.');
+                showIcon(usernameIcon, 'invalid');
+                return false;
+            }
+            hideError(usernameError);
+            showIcon(usernameIcon, 'loading');
+            usernameError.textContent = 'Verificando disponibilidade…';
+            usernameError.className = 'text-gray-500 text-[10px] mt-0.5';
+            usernameError.classList.remove('hidden');
+            checkUsernameRemote(value);
+            return false;
+        }
+
+        async function checkUsernameRemote(username) {
+            try {
+                const resp = await fetch(`/check-username/?username=${encodeURIComponent(username)}`);
+                const data = await resp.json();
+                if (!data.available) {
+                    showError(usernameError, data.error);
+                    showIcon(usernameIcon, 'invalid');
+                } else {
+                    usernameError.textContent = '✓ Este nome de usuário pode ser seu!';
+                    usernameError.className = 'text-green-600 text-[10px] mt-0.5';
+                    usernameError.classList.remove('hidden');
+                    showIcon(usernameIcon, 'valid');
+                }
+            } catch {
+                showError(usernameError, 'Erro ao verificar disponibilidade.');
+                showIcon(usernameIcon, 'invalid');
+            }
+        }
+
+        function validateEmail() {
+            const value = emailInput.value.trim();
+            if (value.length === 0) {
+                showError(emailError, 'O e-mail é obrigatório.');
+                hideIcon(emailIcon);
+                return false;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                showError(emailError, 'Formato de e-mail inválido.');
+                showIcon(emailIcon, 'invalid');
+                return false;
+            }
+            hideError(emailError);
+            showIcon(emailIcon, 'valid');
+            return true;
+        }
+
+        function updatePasswordRules() {
+            const value = password1Input.value;
+            toggleRule('rule-length', value.length >= 8);
+            toggleRule('rule-upper', /[A-Z]/.test(value));
+            toggleRule('rule-lower', /[a-z]/.test(value));
+            toggleRule('rule-digit', /\d/.test(value));
+            toggleRule('rule-special', /[!@#$%&*]/.test(value));
+        }
+
+        function validatePassword1() {
+            const value = password1Input.value;
+            if (value.length === 0) {
+                showError(password1Error, 'A senha é obrigatória.');
+                hideIcon(password1Icon);
+                return false;
+            }
+            let valid = true;
+            if (value.length < 8) { showError(password1Error, 'Mínimo 8 caracteres.'); valid = false; }
+            else if (!/[A-Z]/.test(value)) { showError(password1Error, 'Falta 1 letra maiúscula.'); valid = false; }
+            else if (!/[a-z]/.test(value)) { showError(password1Error, 'Falta 1 letra minúscula.'); valid = false; }
+            else if (!/\d/.test(value)) { showError(password1Error, 'Falta 1 número.'); valid = false; }
+            else if (!/[!@#$%&*]/.test(value)) { showError(password1Error, 'Falta 1 caractere especial (!@#$%&*).'); valid = false; }
+            else {
+                hideError(password1Error);
+                showIcon(password1Icon, 'valid');
+                return true;
+            }
+            showIcon(password1Icon, 'invalid');
+            return false;
+        }
+
+        function validatePassword2() {
+            const value = password2Input.value;
+            if (value.length === 0) {
+                showError(password2Error, 'Confirme sua senha.');
+                hideIcon(password2Icon);
+                return false;
+            }
+            if (value !== password1Input.value) {
+                showError(password2Error, 'As senhas não conferem.');
+                showIcon(password2Icon, 'invalid');
+                return false;
+            }
+            hideError(password2Error);
+            showIcon(password2Icon, 'valid');
+            return true;
+        }
+
+        function toggleRule(id, ok) {
+            const li = document.getElementById(id);
+            const span = li.querySelector('span');
+            if (ok) {
+                span.className = 'check';
+                span.textContent = '✓';
+            } else {
+                span.className = 'cross';
+                span.textContent = '✗';
+            }
+        }
+
+        function showError(element, message) {
+            element.textContent = message;
+            element.className = 'text-red-500 text-[10px] mt-0.5';
+            element.classList.remove('hidden');
+        }
+
+        function hideError(element) {
+            element.classList.add('hidden');
+        }
+
+        usernameInput.addEventListener('blur', validateUsername);
+        usernameInput.addEventListener('input', function() {
+            hideIcon(usernameIcon);
+            hideError(usernameError);
+        });
+        emailInput.addEventListener('blur', validateEmail);
+        emailInput.addEventListener('input', function() {
+            hideIcon(emailIcon);
+            hideError(emailError);
+        });
+        password1Input.addEventListener('blur', validatePassword1);
+        password1Input.addEventListener('input', function() {
+            updatePasswordRules();
+            hideIcon(password1Icon);
+            hideError(password1Error);
+            if (password2Input.value.length > 0) validatePassword2();
+        });
+        password2Input.addEventListener('blur', validatePassword2);
+        password2Input.addEventListener('input', function() {
+            hideIcon(password2Icon);
+            hideError(password2Error);
+        });
+
+        function togglePassword(fieldId, eyeId) {
+            const field = document.getElementById(fieldId);
+            const icon = document.getElementById(eyeId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            // Permite o envio mesmo que a verificação de username ainda esteja pendente,
+            // pois o backend fará a validação final.
+            // Apenas bloqueia se campos obrigatórios estiverem vazios ou e-mail/senha inválidos.
+            let block = false;
+            if (usernameInput.value.trim() === '') block = true;
+            if (!validateEmail()) block = true;
+            if (!validatePassword1()) block = true;
+            if (!validatePassword2()) block = true;
+            if (block) {
+                e.preventDefault();
+                const firstError = document.querySelector('.text-red-500:not(.hidden)');
+                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    </script>
 </body>
 </html>

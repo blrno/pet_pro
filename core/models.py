@@ -9,6 +9,7 @@ class Cliente(models.Model):
     telefone = models.CharField(max_length=20)
     email = models.EmailField(blank=True, null=True)
     endereco = models.TextField(blank=True, null=True)
+    foto = models.ImageField(upload_to='clientes/', blank=True, null=True, verbose_name='Foto de perfil')
 
     def __str__(self):
         return self.nome
@@ -52,17 +53,8 @@ class Agendamento(models.Model):
     data = models.DateField()
     hora = models.TimeField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='agendado')
-    forma_pagamento = models.CharField(
-        max_length=20,
-        choices=FORMA_PAGAMENTO_CHOICES,
-        default='dinheiro',
-        verbose_name='Forma de pagamento'
-    )
-    parcelas = models.IntegerField(
-        choices=PARCELAS_CHOICES,
-        default=1,
-        verbose_name='Parcelas'
-    )
+    forma_pagamento = models.CharField(max_length=20, choices=FORMA_PAGAMENTO_CHOICES, default='dinheiro', verbose_name='Forma de pagamento')
+    parcelas = models.IntegerField(choices=PARCELAS_CHOICES, default=1, verbose_name='Parcelas')
     observacao = models.TextField(blank=True, null=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
@@ -77,7 +69,4 @@ class Agendamento(models.Model):
 @receiver(post_save, sender=User)
 def criar_cliente_para_usuario(sender, instance, created, **kwargs):
     if created:
-        Cliente.objects.get_or_create(
-            user=instance,
-            defaults={'nome': instance.username, 'email': instance.email}
-        )
+        Cliente.objects.get_or_create(user=instance, defaults={'nome': instance.username, 'email': instance.email})

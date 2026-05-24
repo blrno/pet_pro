@@ -75,3 +75,17 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+DEFAULT_FILE_STORAGE = 'core.storage.NoLockFileSystemStorage'
+
+# Configuração de storage sem lock (obrigatório para Termux/Android)
+DEFAULT_FILE_STORAGE = 'core.storage.NoLockFileSystemStorage'
+
+# Para Django 6.0, também definir em STORAGES
+STORAGES = {
+    "default": {
+        "BACKEND": "core.storage.NoLockFileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}

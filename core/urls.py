@@ -4,6 +4,8 @@ from . import gemini_views
 
 urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard_diag/', views.dashboard, name='dashboard_diag'),
+    path('teste_puro/', views.teste_puro, name='teste_puro'),
     path('agendamentos/', views.lista_agendamentos, name='lista_agendamentos'),
     path('agendamentos/novo/', views.novo_agendamento, name='novo_agendamento'),
     path('agendamentos/editar/<int:pk>/', views.editar_agendamento, name='editar_agendamento'),
@@ -18,6 +20,12 @@ urlpatterns = [
     path('pets/excluir/<int:pk>/', views.excluir_pet, name='excluir_pet'),
     path('register/', views.register, name='register'),
 
+    # CRUD de Serviços
+    path('servicos/', views.lista_servicos, name='lista_servicos'),
+    path('servicos/novo/', views.novo_servico, name='novo_servico'),
+    path('servicos/editar/<int:pk>/', views.editar_servico, name='editar_servico'),
+    path('servicos/excluir/<int:pk>/', views.excluir_servico, name='excluir_servico'),
+
     # Chat interno (logado)
     path('chat/', gemini_views.chat_view, name='chat_view'),
     path('chat/api/', gemini_views.chat_api, name='chat_api'),
@@ -25,4 +33,10 @@ urlpatterns = [
     # Chat público (widget flutuante)
     path('chat/public/', gemini_views.chat_public_view, name='chat_public_view'),
     path('chat/public/api/', gemini_views.chat_public_api, name='chat_public_api'),
+
+    # Diagnóstico (JSON)
+    path('dashboard_data/', views.dashboard_data, name='dashboard_data'),
+
+    # Verificação de disponibilidade de username (AJAX)
+    path('check-username/', views.check_username, name='check_username'),
 ]

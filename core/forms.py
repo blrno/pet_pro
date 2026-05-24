@@ -1,10 +1,19 @@
+# -*- coding: utf-8 -*-
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.core.validators import MaxLengthValidator
-from .models import Agendamento, Cliente, Pet
+from .models import Agendamento, Cliente, Pet, Servico
 
-class AgendamentoForm(forms.ModelForm):
+class StyledForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs.update({
+                'class': 'w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500'
+            })
+
+class AgendamentoForm(StyledForm):
     class Meta:
         model = Agendamento
         fields = ['pet', 'servico', 'data', 'hora', 'status', 'forma_pagamento', 'parcelas', 'observacao']
@@ -13,21 +22,31 @@ class AgendamentoForm(forms.ModelForm):
             'hora': forms.TimeInput(attrs={'type': 'time'}),
         }
 
-class ClienteForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        self.cliente = kwargs.pop('cliente', None)
+        super().__init__(*args, **kwargs)
+        if self.cliente:
+            self.fields['pet'].queryset = Pet.objects.filter(cliente=self.cliente)
+
+class ClienteForm(StyledForm):
     class Meta:
         model = Cliente
-        fields = ['nome', 'telefone', 'email', 'endereco']
+        fields = ['nome', 'telefone', 'email', 'endereco', 'foto']
 
-class PetForm(forms.ModelForm):
+class PetForm(StyledForm):
     class Meta:
         model = Pet
         fields = ['nome', 'especie', 'raca', 'idade', 'foto']
+
+class ServicoForm(StyledForm):
+    class Meta:
+        model = Servico
+        fields = ['nome', 'preco', 'duracao_media']
 
 class UserRegisterForm(UserCreationForm):
     username = forms.CharField(
         max_length=12,
         validators=[MaxLengthValidator(12)],
-        help_text="Máximo de 12 caracteres.",
         widget=forms.TextInput(attrs={
             'class': 'w-full px-4 py-3 bg-gray-50 rounded-xl border outline-none focus:ring-2 focus:ring-blue-500',
             'placeholder': 'Máximo 12 caracteres'
