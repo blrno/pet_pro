@@ -19,10 +19,6 @@
     <button type="submit" class="bg-blue-600 text-white py-2 rounded-xl font-bold hover:bg-blue-700 transition-all text-sm">Filtrar</button>
 </form>
 
-<a href="{% url 'novo_agendamento' %}" class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 inline-block mb-6">
-    + Novo Agendamento
-</a>
-
 <div class="space-y-4">
     {% for a in agendamentos %}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-all flex justify-between items-center border-l-4 
