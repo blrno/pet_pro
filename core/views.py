@@ -12,18 +12,9 @@ from .forms import AgendamentoForm, ClienteForm, PetForm, ServicoForm, UserRegis
 
 @login_required
 def dashboard(request):
-    cliente = request.user.cliente
-    hoje = date.today()
-    agendamentos = Agendamento.objects.filter(pet__cliente=cliente, data=hoje).order_by('hora')
-    total_agendados = Agendamento.objects.filter(pet__cliente=cliente, status='agendado').count()
-    total_concluidos = Agendamento.objects.filter(pet__cliente=cliente, status='concluido').count()
-    total_cancelados = Agendamento.objects.filter(pet__cliente=cliente, status='cancelado').count()
-    total_pets = Pet.objects.filter(cliente=cliente).count()
-
-    # ---------- CLIMA (Belém) ----------
     weather = {'temperature': '--', 'windspeed': '--', 'weathercode': 0}
     try:
-        lat, lon = -1.455833, -48.503887  # Belém, PA
+        lat, lon = -1.455833, -48.503887
         url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current_weather=true"
         resp = requests.get(url, timeout=5)
         resp.raise_for_status()
@@ -35,28 +26,17 @@ def dashboard(request):
     except:
         pass
 
-    # ---------- NOTÍCIAS (imagens grátis de pets) ----------
     news = [
-        {'title': 'Cães podem detectar emoções humanas, diz estudo',
-         'url': 'https://exame.com/ciencia/caes-podem-detectar-emocoes-humanas-diz-estudo/',
-         'image': ''},
-        {'title': 'Alimentação natural para pets ganha adeptos',
-         'url': 'https://www.petlove.com.br/alimentacao-natural',
-         'image': ''},
-        {'title': 'Gatos são tão apegados aos donos quanto cachorros',
-         'url': 'https://www.nationalgeographic.com/animals/article/cats-attachment-owners-dogs-study',
-         'image': ''},
+        {'title': 'Cães podem detectar emoções humanas, diz estudo', 'url': 'https://exame.com/ciencia/caes-podem-detectar-emocoes-humanas-diz-estudo/', 'image': ''},
+        {'title': 'Alimentação natural para pets ganha adeptos', 'url': 'https://www.petlove.com.br/alimentacao-natural', 'image': ''},
+        {'title': 'Gatos são tão apegados aos donos quanto cachorros', 'url': 'https://www.nationalgeographic.com/animals/article/cats-attachment-owners-dogs-study', 'image': ''},
     ]
-
-    # Tenta buscar uma imagem de cachorro para a primeira notícia
     try:
         dog_resp = requests.get('https://dog.ceo/api/breeds/image/random', timeout=3)
         if dog_resp.ok:
             news[0]['image'] = dog_resp.json().get('message', '')
     except:
         pass
-
-    # Tenta buscar uma imagem de gato para a terceira notícia
     try:
         cat_resp = requests.get('https://api.thecatapi.com/v1/images/search?size=thumb', timeout=3)
         if cat_resp.ok:
@@ -66,12 +46,28 @@ def dashboard(request):
     except:
         pass
 
+    if request.user.is_superuser:
+        agendamentos = Agendamento.objects.filter(data=date.today()).order_by('hora')
+        total_agendados = Agendamento.objects.filter(status='agendado').count()
+        total_concluidos = Agendamento.objects.filter(status='concluido').count()
+        total_cancelados = Agendamento.objects.filter(status='cancelado').count()
+        total_clientes = Cliente.objects.count()
+        total_pets = Pet.objects.count()
+    else:
+        cliente = request.user.cliente
+        agendamentos = Agendamento.objects.filter(pet__cliente=cliente, data=date.today()).order_by('hora')
+        total_agendados = Agendamento.objects.filter(pet__cliente=cliente, status='agendado').count()
+        total_concluidos = Agendamento.objects.filter(pet__cliente=cliente, status='concluido').count()
+        total_cancelados = Agendamento.objects.filter(pet__cliente=cliente, status='cancelado').count()
+        total_clientes = 1
+        total_pets = Pet.objects.filter(cliente=cliente).count()
+
     return render(request, 'core/dashboard.html', {
         'agendamentos': agendamentos,
         'total_agendados': total_agendados,
         'total_concluidos': total_concluidos,
         'total_cancelados': total_cancelados,
-        'total_clientes': 1,
+        'total_clientes': total_clientes,
         'total_pets': total_pets,
         'weather': weather,
         'news': news,
@@ -79,12 +75,14 @@ def dashboard(request):
 
 @login_required
 def lista_agendamentos(request):
-    cliente = request.user.cliente
+    if request.user.is_superuser:
+        agendamentos = Agendamento.objects.select_related('pet', 'servico').all()
+    else:
+        agendamentos = Agendamento.objects.filter(pet__cliente=request.user.cliente).select_related('pet', 'servico')
     query = request.GET.get('q', '')
     status_filter = request.GET.get('status', '')
     data_inicio = request.GET.get('data_inicio', '')
     data_fim = request.GET.get('data_fim', '')
-    agendamentos = Agendamento.objects.filter(pet__cliente=cliente).select_related('pet', 'servico').order_by('-data', '-hora')
     if query:
         agendamentos = agendamentos.filter(Q(pet__nome__icontains=query) | Q(servico__nome__icontains=query))
     if status_filter:
@@ -93,6 +91,7 @@ def lista_agendamentos(request):
         agendamentos = agendamentos.filter(data__gte=data_inicio)
     if data_fim:
         agendamentos = agendamentos.filter(data__lte=data_fim)
+    agendamentos = agendamentos.order_by('-data', '-hora')
     return render(request, 'core/lista_agendamentos.html', {
         'agendamentos': agendamentos, 'query': query, 'status_filter': status_filter,
         'data_inicio': data_inicio, 'data_fim': data_fim,
@@ -101,31 +100,37 @@ def lista_agendamentos(request):
 @login_required
 def novo_agendamento(request):
     if request.method == 'POST':
-        form = AgendamentoForm(request.POST, cliente=request.user.cliente)
+        form = AgendamentoForm(request.POST, cliente=request.user.cliente if not request.user.is_superuser else None)
         if form.is_valid():
             form.save()
             messages.success(request, 'Agendamento criado com sucesso!')
             return redirect('lista_agendamentos')
     else:
-        form = AgendamentoForm(cliente=request.user.cliente)
+        form = AgendamentoForm(cliente=request.user.cliente if not request.user.is_superuser else None)
     return render(request, 'core/novo_agendamento.html', {'form': form})
 
 @login_required
 def editar_agendamento(request, pk):
-    agendamento = get_object_or_404(Agendamento, pk=pk, pet__cliente=request.user.cliente)
+    if request.user.is_superuser:
+        agendamento = get_object_or_404(Agendamento, pk=pk)
+    else:
+        agendamento = get_object_or_404(Agendamento, pk=pk, pet__cliente=request.user.cliente)
     if request.method == 'POST':
-        form = AgendamentoForm(request.POST, instance=agendamento, cliente=request.user.cliente)
+        form = AgendamentoForm(request.POST, instance=agendamento, cliente=request.user.cliente if not request.user.is_superuser else None)
         if form.is_valid():
             form.save()
             messages.success(request, 'Agendamento atualizado!')
             return redirect('lista_agendamentos')
     else:
-        form = AgendamentoForm(instance=agendamento, cliente=request.user.cliente)
+        form = AgendamentoForm(instance=agendamento, cliente=request.user.cliente if not request.user.is_superuser else None)
     return render(request, 'core/editar_agendamento.html', {'form': form})
 
 @login_required
 def excluir_agendamento(request, pk):
-    agendamento = get_object_or_404(Agendamento, pk=pk, pet__cliente=request.user.cliente)
+    if request.user.is_superuser:
+        agendamento = get_object_or_404(Agendamento, pk=pk)
+    else:
+        agendamento = get_object_or_404(Agendamento, pk=pk, pet__cliente=request.user.cliente)
     if request.method == 'POST':
         agendamento.delete()
         messages.success(request, 'Agendamento excluído!')
@@ -134,8 +139,12 @@ def excluir_agendamento(request, pk):
 
 @login_required
 def lista_clientes(request):
-    cliente = request.user.cliente
-    return render(request, 'core/lista_clientes.html', {'clientes': [cliente]})
+    if request.user.is_superuser:
+        clientes = Cliente.objects.all().order_by('nome')
+        return render(request, 'core/lista_clientes.html', {'clientes': clientes})
+    else:
+        cliente = request.user.cliente
+        return render(request, 'core/lista_clientes.html', {'clientes': [cliente]})
 
 @login_required
 def novo_cliente(request):
@@ -143,7 +152,10 @@ def novo_cliente(request):
 
 @login_required
 def editar_cliente(request, pk):
-    cliente = get_object_or_404(Cliente, pk=pk, user=request.user)
+    if request.user.is_superuser:
+        cliente = get_object_or_404(Cliente, pk=pk)
+    else:
+        cliente = get_object_or_404(Cliente, pk=pk, user=request.user)
     if request.method == 'POST':
         form = ClienteForm(request.POST, request.FILES, instance=cliente)
         if form.is_valid():
@@ -156,7 +168,10 @@ def editar_cliente(request, pk):
 
 @login_required
 def excluir_cliente(request, pk):
-    cliente = get_object_or_404(Cliente, pk=pk, user=request.user)
+    if request.user.is_superuser:
+        cliente = get_object_or_404(Cliente, pk=pk)
+    else:
+        cliente = get_object_or_404(Cliente, pk=pk, user=request.user)
     if request.method == 'POST':
         cliente.delete()
         messages.success(request, 'Cliente excluído!')
@@ -165,7 +180,10 @@ def excluir_cliente(request, pk):
 
 @login_required
 def lista_pets(request):
-    pets = Pet.objects.filter(cliente=request.user.cliente).order_by('nome')
+    if request.user.is_superuser:
+        pets = Pet.objects.all().order_by('nome')
+    else:
+        pets = Pet.objects.filter(cliente=request.user.cliente).order_by('nome')
     return render(request, 'core/lista_pets.html', {'pets': pets})
 
 @login_required
@@ -174,7 +192,8 @@ def novo_pet(request):
         form = PetForm(request.POST, request.FILES)
         if form.is_valid():
             pet = form.save(commit=False)
-            pet.cliente = request.user.cliente
+            if not request.user.is_superuser:
+                pet.cliente = request.user.cliente
             pet.save()
             messages.success(request, 'Pet cadastrado!')
             return redirect('lista_pets')
@@ -184,7 +203,10 @@ def novo_pet(request):
 
 @login_required
 def editar_pet(request, pk):
-    pet = get_object_or_404(Pet, pk=pk, cliente=request.user.cliente)
+    if request.user.is_superuser:
+        pet = get_object_or_404(Pet, pk=pk)
+    else:
+        pet = get_object_or_404(Pet, pk=pk, cliente=request.user.cliente)
     if request.method == 'POST':
         form = PetForm(request.POST, request.FILES, instance=pet)
         if form.is_valid():
@@ -197,7 +219,10 @@ def editar_pet(request, pk):
 
 @login_required
 def excluir_pet(request, pk):
-    pet = get_object_or_404(Pet, pk=pk, cliente=request.user.cliente)
+    if request.user.is_superuser:
+        pet = get_object_or_404(Pet, pk=pk)
+    else:
+        pet = get_object_or_404(Pet, pk=pk, cliente=request.user.cliente)
     if request.method == 'POST':
         pet.delete()
         messages.success(request, 'Pet excluído!')

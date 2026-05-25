@@ -39,21 +39,20 @@
         <div class="max-w-4xl mx-auto px-4 w-full flex items-center justify-between">
             <a href="{% url 'dashboard' %}" class="text-xl sm:text-2xl font-black text-white tracking-tight flex-shrink-0">🐾 PetFlow</a>
             <div class="flex items-center gap-x-1 sm:gap-x-3 text-xs sm:text-sm font-medium text-white/90 overflow-x-auto whitespace-nowrap">
-                <!-- INÍCIO E PERFIL PRIMEIRO -->
                 <a href="{% url 'dashboard' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-home"></i><span class="hidden sm:inline ml-1">Início</span></a>
                 <a href="{% url 'lista_clientes' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-user-circle"></i><span class="hidden sm:inline ml-1">Perfil</span></a>
-                <!-- DEMAIS LINKS -->
                 <a href="{% url 'lista_agendamentos' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-calendar-alt"></i><span class="hidden sm:inline ml-1">Agenda</span></a>
                 <a href="{% url 'lista_pets' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-paw"></i><span class="hidden sm:inline ml-1">Pets</span></a>
                 <a href="{% url 'lista_servicos' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-cut"></i><span class="hidden sm:inline ml-1">Serviços</span></a>
                 <a href="{% url 'chat_view' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-robot"></i><span class="hidden sm:inline ml-1">Chat IA</span></a>
-                <!-- FOTO DO PERFIL (se existir) -->
+                {% if user.is_superuser %}
+                    <a href="{% url 'admin:index' %}" class="hover:text-white transition px-1 py-1"><i class="fas fa-crown"></i><span class="hidden sm:inline ml-1">Admin</span></a>
+                {% endif %}
                 {% if user.is_authenticated and user.cliente.foto %}
                     <img src="{{ user.cliente.foto.url }}" class="w-7 h-7 rounded-full border-2 border-white object-cover" alt="Foto">
                 {% else %}
                     <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white text-xs"><i class="fas fa-user"></i></span>
                 {% endif %}
-                <!-- SAIR -->
                 <button onclick="document.getElementById('logout-form').submit()" class="text-red-200 hover:text-white transition px-1 py-1 bg-transparent border-0 cursor-pointer"><i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline ml-1">Sair</span></button>
                 <form id="logout-form" action="{% url 'logout' %}" method="post" class="hidden">
                     {% csrf_token %}
@@ -72,7 +71,7 @@
     </div>
     {% endif %}
 
-    <main class="max-w-2xl mx-auto px-4 py-6 relative z-10">
+    <main class="max-w-2xl lg:max-w-6xl mx-auto px-4 py-6 relative z-10">
         {% block content %}{% endblock %}
     </main>
 

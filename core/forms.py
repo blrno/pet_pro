@@ -25,8 +25,9 @@ class AgendamentoForm(StyledForm):
     def __init__(self, *args, **kwargs):
         self.cliente = kwargs.pop('cliente', None)
         super().__init__(*args, **kwargs)
-        if self.cliente:
+        if self.cliente is not None:
             self.fields['pet'].queryset = Pet.objects.filter(cliente=self.cliente)
+        # se cliente for None (admin), mostra todos os pets
 
 class ClienteForm(StyledForm):
     class Meta:
@@ -36,7 +37,7 @@ class ClienteForm(StyledForm):
 class PetForm(StyledForm):
     class Meta:
         model = Pet
-        fields = ['nome', 'especie', 'raca', 'idade', 'foto']
+        fields = ['cliente', 'nome', 'especie', 'raca', 'idade', 'foto']
 
 class ServicoForm(StyledForm):
     class Meta:

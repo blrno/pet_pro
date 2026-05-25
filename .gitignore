@@ -1,1 +1,4 @@
 templates_backup_*/
+__pycache__/
+*.pyc
+db.sqlite3
