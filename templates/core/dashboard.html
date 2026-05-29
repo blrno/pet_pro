@@ -1,160 +1,110 @@
 {% extends 'core/base.html' %}
+{% block title %}Dashboard | PetFlow{% endblock %}
 {% block content %}
+<div class="max-w-6xl mx-auto p-4 sm:p-6">
+    <!-- Cabeçalho -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Olá, {{ user.cliente.nome }}</h1>
+        <p class="text-sm text-gray-500">Bem‑vindo ao seu painel de controlo</p>
+    </div>
 
-<div class="mb-6">
-    <h1 class="text-3xl font-extrabold text-gray-900">📊 Painel PetFlow</h1>
-    <p class="text-gray-500">Resumo do seu dia</p>
-</div>
-
-<!-- Cards de indicadores -->
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 p-4 rounded-2xl shadow-lg text-white transform hover:scale-105 transition-all duration-300">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs opacity-80">Agendados</p>
-                <p class="text-3xl font-bold">{{ total_agendados }}</p>
-            </div>
-            <i class="fas fa-clock text-3xl opacity-50"></i>
+    <!-- Cards de resumo -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-2xl shadow-sm p-4 text-center">
+            <div class="text-2xl font-bold text-blue-600">{{ total_agendados|default:0 }}</div>
+            <div class="text-xs text-gray-500 mt-1">Agendados</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-4 text-center">
+            <div class="text-2xl font-bold text-green-600">{{ total_concluidos|default:0 }}</div>
+            <div class="text-xs text-gray-500 mt-1">Concluídos</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-4 text-center">
+            <div class="text-2xl font-bold text-red-600">{{ total_cancelados|default:0 }}</div>
+            <div class="text-xs text-gray-500 mt-1">Cancelados</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-4 text-center">
+            <div class="text-2xl font-bold text-amber-600">{{ total_pets|default:0 }}</div>
+            <div class="text-xs text-gray-500 mt-1">Pets</div>
         </div>
     </div>
-    <div class="bg-gradient-to-br from-green-400 to-green-600 p-4 rounded-2xl shadow-lg text-white transform hover:scale-105 transition-all duration-300">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs opacity-80">Concluídos</p>
-                <p class="text-3xl font-bold">{{ total_concluidos }}</p>
-            </div>
-            <i class="fas fa-check-circle text-3xl opacity-50"></i>
-        </div>
-    </div>
-    <div class="bg-gradient-to-br from-red-400 to-red-600 p-4 rounded-2xl shadow-lg text-white transform hover:scale-105 transition-all duration-300">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs opacity-80">Cancelados</p>
-                <p class="text-3xl font-bold">{{ total_cancelados }}</p>
-            </div>
-            <i class="fas fa-times-circle text-3xl opacity-50"></i>
-        </div>
-    </div>
-    <div class="bg-gradient-to-br from-blue-400 to-blue-600 p-4 rounded-2xl shadow-lg text-white transform hover:scale-105 transition-all duration-300">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs opacity-80">Pets</p>
-                <p class="text-3xl font-bold">{{ total_pets }}</p>
-            </div>
-            <i class="fas fa-paw text-3xl opacity-50"></i>
-        </div>
-    </div>
-</div>
 
-<!-- Clima + Notícias -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-    <!-- Clima de Belém -->
-    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-        <h2 class="text-lg font-bold mb-4">🌤️ Clima agora (Belém)</h2>
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-4xl font-black text-amber-600">{{ weather.temperature }}°C</p>
-                <p class="text-sm text-gray-500">Vento {{ weather.windspeed }} km/h</p>
-            </div>
-            <div class="text-5xl">
-                {% if weather.weathercode <= 3 %}☀️{% elif weather.weathercode <= 48 %}⛅{% elif weather.weathercode <= 67 %}🌧️{% else %}⛈️{% endif %}
-            </div>
-        </div>
-    </div>
-    <!-- Notícias com miniaturas -->
-    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-        <h2 class="text-lg font-bold mb-4">📰 Notícias Pet</h2>
-        <ul class="space-y-3">
-            {% for n in news %}
-            <li>
-                <a href="{{ n.url }}" target="_blank" class="flex items-center space-x-3 hover:bg-gray-50 p-1 rounded-lg transition">
-                    {% if n.image %}
-                        <img src="{{ n.image }}" alt="thumbnail" class="w-16 h-16 rounded-xl object-cover flex-shrink-0">
-                    {% else %}
-                        <div class="w-16 h-16 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
-                            <i class="fas fa-newspaper text-amber-500 text-xl"></i>
-                        </div>
-                    {% endif %}
-                    <span class="text-sm text-blue-600 hover:underline">{{ n.title }}</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-    </div>
-</div>
-
-<!-- Agendamentos de Hoje -->
-<div class="flex justify-between items-center mb-4">
-    <h2 class="text-xl font-bold">📅 Hoje</h2>
-    
-</div>
-
-<div class="space-y-3">
-    {% for a in agendamentos %}
-        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-all flex justify-between items-center border-l-4 
-            {% if a.status == 'agendado' %}border-yellow-500
-            {% elif a.status == 'concluido' %}border-green-500
-            {% else %}border-red-500{% endif %}">
-            <div class="flex items-center space-x-3">
-                <div class="p-2 rounded-full 
-                    {% if a.status == 'agendado' %}bg-yellow-100 text-yellow-600
-                    {% elif a.status == 'concluido' %}bg-green-100 text-green-600
-                    {% else %}bg-red-100 text-red-600{% endif %}">
-                    {% if a.status == 'agendado' %}<i class="fas fa-clock"></i>
-                    {% elif a.status == 'concluido' %}<i class="fas fa-check-circle"></i>
-                    {% else %}<i class="fas fa-times-circle"></i>{% endif %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Coluna esquerda: Agendamentos do dia + Clima -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Agendamentos do dia -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">📅 Agendamentos de Hoje</h2>
+                {% if agendamentos %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="border-b">
+                            <tr>
+                                <th class="py-2 px-2 text-gray-500 font-medium">Hora</th>
+                                <th class="py-2 px-2 text-gray-500 font-medium">Pet</th>
+                                <th class="py-2 px-2 text-gray-500 font-medium">Serviço</th>
+                                <th class="py-2 px-2 text-gray-500 font-medium">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in agendamentos %}
+                            <tr class="border-b last:border-0 hover:bg-gray-50 transition">
+                                <td class="py-2 px-2">{{ a.hora|time:"H:i" }}</td>
+                                <td class="py-2 px-2">{{ a.pet.nome }}</td>
+                                <td class="py-2 px-2">{{ a.servico.nome }}</td>
+                                <td class="py-2 px-2">
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-medium
+                                        {% if a.status == 'agendado' %}bg-blue-100 text-blue-700
+                                        {% elif a.status == 'em_andamento' %}bg-yellow-100 text-yellow-700
+                                        {% elif a.status == 'concluido' %}bg-green-100 text-green-700
+                                        {% else %}bg-red-100 text-red-700{% endif %}">
+                                        {{ a.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
-                <div>
-                    <p class="font-bold text-lg">{{ a.pet.nome }} ({{ a.pet.especie }})</p>
-                    <p class="text-sm text-gray-500">{{ a.servico.nome }} – {{ a.hora }}</p>
-                    {% if a.forma_pagamento %}
-                    <p class="text-xs text-gray-500 mt-1">
-                        {{ a.get_forma_pagamento_display }}
-                        {% if a.forma_pagamento == 'credito' and a.parcelas > 1 %}
-                            em {{ a.parcelas }}x de R$ {{ a.valor_parcela }}
+                {% else %}
+                <p class="text-gray-400 text-sm text-center py-4">Nenhum agendamento para hoje.</p>
+                {% endif %}
+            </div>
+
+            <!-- Clima -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">🌤️ Clima em Belém</h2>
+                <div class="flex items-center gap-4">
+                    <div class="text-3xl font-bold text-blue-600">{{ weather.temperature }}°C</div>
+                    <div class="text-sm text-gray-500">Vento: {{ weather.windspeed }} km/h</div>
+                </div>
+                <p class="text-xs text-gray-400 mt-1">Dados em tempo real</p>
+            </div>
+        </div>
+
+        <!-- Coluna direita: Notícias -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">📰 Notícias</h2>
+                <div class="space-y-4">
+                    {% for noticia in news %}
+                    <div class="flex gap-3">
+                        {% if noticia.image %}
+                        <img src="{{ noticia.image }}" alt="" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
                         {% else %}
-                            – R$ {{ a.servico.preco }}
+                        <div class="w-16 h-16 bg-gray-100 rounded-lg flex-shrink-0 flex items-center justify-center text-gray-400 text-xs">Sem imagem</div>
                         {% endif %}
-                    </p>
-                    {% endif %}
+                        <div>
+                            <a href="{{ noticia.url }}" target="_blank" class="text-sm font-medium text-gray-800 hover:text-blue-600 transition">
+                                {{ noticia.title }}
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-400 text-sm">Nenhuma notícia disponível.</p>
+                    {% endfor %}
                 </div>
             </div>
-            <div class="flex space-x-2">
-                <a href="{% url 'editar_agendamento' a.pk %}" class="text-blue-600 hover:bg-blue-100 p-1 rounded-lg transition" title="Editar"><i class="fas fa-edit"></i></a>
-                <a href="{% url 'excluir_agendamento' a.pk %}" class="text-red-600 hover:bg-red-100 p-1 rounded-lg transition" title="Excluir"><i class="fas fa-trash"></i></a>
-            </div>
         </div>
-    {% empty %}
-        <div class="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
-            <p class="text-gray-400">Nenhum agendamento para hoje.</p>
-        </div>
-    {% endfor %}
-</div>
-
-<!-- Botão flutuante do Drawer -->
-<button onclick="toggleDrawer()" class="fixed bottom-24 right-4 z-40 bg-amber-500 text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center hover:bg-amber-600 transition">
-    <i class="fas fa-bolt"></i>
-</button>
-
-<!-- Drawer (menu lateral) -->
-<div id="actions-drawer" class="fixed inset-y-0 right-0 w-64 bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out p-6 flex flex-col space-y-3">
-    <div class="flex justify-between items-center mb-4">
-        <h2 class="text-lg font-bold">⚡ Ações</h2>
-        <button onclick="toggleDrawer()" class="text-gray-500 hover:text-gray-700 text-xl">&times;</button>
     </div>
-    <a href="{% url 'novo_agendamento' %}" class="bg-blue-500 text-white py-2 px-4 rounded-xl text-center">+ Novo Agendamento</a>
-    <a href="{% url 'novo_pet' %}" class="bg-yellow-500 text-white py-2 px-4 rounded-xl text-center">+ Novo Pet</a>
-    <a href="{% url 'lista_servicos' %}" class="bg-purple-500 text-white py-2 px-4 rounded-xl text-center">Serviços</a>
-    <a href="{% url 'lista_clientes' %}" class="bg-green-500 text-white py-2 px-4 rounded-xl text-center">Ajustar Perfil</a>
 </div>
-
-<!-- Overlay do drawer -->
-<div id="drawer-overlay" class="fixed inset-0 bg-black bg-opacity-30 z-40 hidden" onclick="toggleDrawer()"></div>
-
-<script>
-    function toggleDrawer() {
-        document.getElementById('actions-drawer').classList.toggle('translate-x-full');
-        document.getElementById('drawer-overlay').classList.toggle('hidden');
-    }
-</script>
 {% endblock %}

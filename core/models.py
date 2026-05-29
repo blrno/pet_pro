@@ -30,6 +30,10 @@ class Servico(models.Model):
     preco = models.DecimalField(max_digits=8, decimal_places=2)
     duracao_media = models.IntegerField(help_text="Duração em minutos")
 
+    class Meta:
+        verbose_name = "Serviço"
+        verbose_name_plural = "Serviços"
+
     def __str__(self):
         return self.nome
 
@@ -41,7 +45,6 @@ class Agendamento(models.Model):
         ('cancelado', 'Cancelado'),
     ]
     FORMA_PAGAMENTO_CHOICES = [
-        ('dinheiro', 'Dinheiro'),
         ('debito', 'Cartão de Débito'),
         ('credito', 'Cartão de Crédito'),
         ('pix', 'Pix'),
@@ -53,7 +56,7 @@ class Agendamento(models.Model):
     data = models.DateField()
     hora = models.TimeField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='agendado')
-    forma_pagamento = models.CharField(max_length=20, choices=FORMA_PAGAMENTO_CHOICES, default='dinheiro', verbose_name='Forma de pagamento')
+    forma_pagamento = models.CharField(max_length=20, choices=FORMA_PAGAMENTO_CHOICES, default='credito', verbose_name='Forma de pagamento')
     parcelas = models.IntegerField(choices=PARCELAS_CHOICES, default=1, verbose_name='Parcelas')
     observacao = models.TextField(blank=True, null=True)
     criado_em = models.DateTimeField(auto_now_add=True)
@@ -65,6 +68,23 @@ class Agendamento(models.Model):
 
     def __str__(self):
         return f"{self.pet.nome} - {self.servico.nome} em {self.data} às {self.hora}"
+
+class Cartao(models.Model):
+    cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='cartoes')
+    nome_titular = models.CharField(max_length=100)
+    numero_final = models.CharField(max_length=4)
+    bandeira = models.CharField(max_length=20, choices=[
+        ('Visa', 'Visa'),
+        ('Mastercard', 'Mastercard'),
+        ('Nubank', 'Nubank'),
+        ('Mercado Pago', 'Mercado Pago'),
+    ])
+    tipo = models.CharField(max_length=10, choices=[('credito', 'Crédito'), ('debito', 'Débito')])
+    validade = models.CharField(max_length=5)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.bandeira} ({self.tipo}) - •••• {self.numero_final}"
 
 @receiver(post_save, sender=User)
 def criar_cliente_para_usuario(sender, instance, created, **kwargs):

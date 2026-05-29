@@ -1,32 +1,164 @@
 {% extends 'core/base.html' %}
+{% block title %}Cadastrar Pet | PetFlow{% endblock %}
 {% block content %}
-<div class="mb-8">
-    <h1 class="text-3xl font-extrabold text-gray-900">Novo Pet</h1>
-</div>
-<div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+<div class="max-w-4xl mx-auto p-4 sm:p-6">
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-800">🐾 Cadastrar Novo Pet</h1>
+    <p class="text-gray-500 text-sm">Preencha os dados manualmente ou utilize um dos exemplos abaixo</p>
+  </div>
+
+  <!-- Exemplos rápidos -->
+  <div class="mb-8">
+    <h2 class="text-lg font-semibold text-gray-700 mb-3">📸 Exemplos rápidos (clique para preencher)</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="exemplosContainer">
+      <!-- Serão gerados via JavaScript -->
+    </div>
+  </div>
+
+  <!-- Formulário principal -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
     <form method="post" enctype="multipart/form-data" class="space-y-5">
-        {% csrf_token %}
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-            {{ form.nome }}
-        </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Tipo do animal</label>
-            {{ form.especie }}
-        </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Raça</label>
-            {{ form.raca }}
-        </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Idade</label>
-            {{ form.idade }}
-        </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Foto do pet</label>
-            {{ form.foto }}
-        </div>
-        <button type="submit" class="w-full bg-blue-600 text-white py-2.5 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">Salvar</button>
+      {% csrf_token %}
+
+      <!-- Nome -->
+      <div>
+        <label for="id_nome" class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+        <input type="text" name="nome" id="id_nome" required
+               class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500"
+               placeholder="Nome do pet">
+        {% for error in form.nome.errors %}<p class="text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+      </div>
+
+      <!-- Espécie -->
+      <div>
+        <label for="id_especie" class="block text-sm font-medium text-gray-700 mb-1">Espécie</label>
+        <select name="especie" id="id_especie"
+                class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">Selecione</option>
+          <option value="Cachorro">Cachorro</option>
+          <option value="Gato">Gato</option>
+        </select>
+        {% for error in form.especie.errors %}<p class="text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+      </div>
+
+      <!-- Raça -->
+      <div>
+        <label for="id_raca" class="block text-sm font-medium text-gray-700 mb-1">Raça</label>
+        <input type="text" name="raca" id="id_raca"
+               class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500"
+               placeholder="Labrador, Siamês">
+        {% for error in form.raca.errors %}<p class="text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+      </div>
+
+      <!-- Idade -->
+      <div>
+        <label for="id_idade" class="block text-sm font-medium text-gray-700 mb-1">Idade (anos)</label>
+        <input type="number" name="idade" id="id_idade" min="0" max="30" step="1"
+               class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500"
+               placeholder="Ex: 3">
+        {% for error in form.idade.errors %}<p class="text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+      </div>
+
+      <!-- Foto -->
+      <div>
+        <label for="id_foto" class="block text-sm font-medium text-gray-700 mb-1">Foto do pet</label>
+        <input type="file" name="foto" id="id_foto"
+               class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+        {% for error in form.foto.errors %}<p class="text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4">
+        <a href="{% url 'lista_pets' %}" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancelar</a>
+        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Salvar</button>
+      </div>
     </form>
+  </div>
 </div>
+
+<script>
+// Exemplos de pets populares (raça, nome sugerido, espécie, idade média)
+const exemplosPets = [
+  { nome: 'Buddy', especie: 'Cachorro', raca: 'Golden Retriever', idade: 3, api: 'https://dog.ceo/api/breed/retriever/golden/images/random' },
+  { nome: 'Max', especie: 'Cachorro', raca: 'Labrador', idade: 2, api: 'https://dog.ceo/api/breed/labrador/images/random' },
+  { nome: 'Bella', especie: 'Cachorro', raca: 'Buldogue Francês', idade: 4, api: 'https://dog.ceo/api/breed/bulldog/french/images/random' },
+  { nome: 'Luna', especie: 'Gato', raca: 'Siamês', idade: 1, api: 'https://cataas.com/cat?siamese&t=' + Date.now() },
+  { nome: 'Oliver', especie: 'Gato', raca: 'Persa', idade: 5, api: 'https://cataas.com/cat?persian&t=' + Date.now() },
+  { nome: 'Mia', especie: 'Gato', raca: 'Maine Coon', idade: 3, api: 'https://cataas.com/cat?mainecoon&t=' + Date.now() },
+  { nome: 'Thor', especie: 'Cachorro', raca: 'Pastor Alemão', idade: 2, api: 'https://dog.ceo/api/breed/germanshepherd/images/random' },
+  { nome: 'Lucy', especie: 'Cachorro', raca: 'Poodle', idade: 6, api: 'https://dog.ceo/api/breed/poodle/images/random' },
+];
+
+const container = document.getElementById('exemplosContainer');
+
+function criarCard(exemplo) {
+  const card = document.createElement('div');
+  card.className = 'bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer';
+  
+  const img = document.createElement('img');
+  img.alt = exemplo.raca;
+  img.className = 'w-full h-32 object-cover';
+  img.src = 'https://via.placeholder.com/150?text=...'; // placeholder enquanto carrega
+  
+  const info = document.createElement('div');
+  info.className = 'p-3 text-center';
+  info.innerHTML = `
+    <p class="text-sm font-semibold text-gray-800">${exemplo.nome}</p>
+    <p class="text-xs text-gray-500">${exemplo.raca} · ${exemplo.idade} ano(s)</p>
+  `;
+  
+  const btn = document.createElement('button');
+  btn.className = 'w-full mt-2 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition';
+  btn.textContent = 'Usar este pet';
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    preencherFormulario(exemplo);
+  };
+  
+  info.appendChild(btn);
+  card.appendChild(img);
+  card.appendChild(info);
+  
+  // Carregar imagem da API
+  fetch(exemplo.api)
+    .then(res => {
+      if (!res.ok) throw new Error('Erro');
+      return res.json();
+    })
+    .then(data => {
+      if (exemplo.especie === 'Cachorro') {
+        img.src = data.message; // Dog CEO retorna { message: "url" }
+      } else {
+        // Cataas retorna diretamente a imagem, então o fetch da URL retorna a imagem
+        // mas estamos usando a URL no src, então não precisamos de fetch extra
+        img.src = exemplo.api; // a URL já é a imagem direta
+      }
+    })
+    .catch(() => {
+      img.src = 'https://via.placeholder.com/150?text=Sem+foto';
+    });
+  
+  // Para gatos, a URL já é a imagem, então setamos o src diretamente (já está no fetch acima, mas só se a API for de cachorro).
+  // Pequeno ajuste: se for gato, o fetch não é necessário, podemos setar direto.
+  if (exemplo.especie === 'Gato') {
+    img.src = exemplo.api;
+  }
+  
+  return card;
+}
+
+// Renderiza os exemplos
+exemplosPets.forEach(exemplo => {
+  container.appendChild(criarCard(exemplo));
+});
+
+// Função para preencher o formulário
+function preencherFormulario(exemplo) {
+  document.getElementById('id_nome').value = exemplo.nome;
+  document.getElementById('id_especie').value = exemplo.especie;
+  document.getElementById('id_raca').value = exemplo.raca;
+  document.getElementById('id_idade').value = exemplo.idade;
+  // Rolar até o formulário
+  document.getElementById('id_nome').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+</script>
 {% endblock %}

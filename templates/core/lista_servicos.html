@@ -1,28 +1,235 @@
 {% extends 'core/base.html' %}
+{% block title %}Serviços | PetFlow{% endblock %}
 {% block content %}
-<div class="mb-8">
-    <h1 class="text-3xl font-extrabold text-gray-900">Serviços</h1>
-    <p class="text-gray-500">Catálogo de serviços oferecidos.</p>
-</div>
-<a href="{% url 'novo_servico' %}" class="bg-blue-600 text-white px-5 py-2 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 inline-block mb-6">
-    + Novo Serviço
-</a>
-<div class="space-y-4">
-    {% for s in servicos %}
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-all flex justify-between items-center">
-            <div>
-                <p class="font-bold text-lg">{{ s.nome }}</p>
-                <p class="text-sm text-gray-500">R$ {{ s.preco }} – {{ s.duracao_media }} min</p>
+<div class="max-w-6xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">🐾 Nossos Serviços</h1>
+        {% if user.is_staff %}
+            <a href="{% url 'novo_servico' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                + Novo Serviço
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for servico in servicos %}
+        <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition p-6 flex flex-col">
+            <h2 class="text-xl font-semibold text-gray-800">{{ servico.nome }}</h2>
+            <p class="text-sm text-gray-500 mt-1">⏱️ {{ servico.duracao_media }} min</p>
+
+            <div class="mt-4">
+                <span class="text-3xl font-bold text-blue-600">R$ {{ servico.preco }}</span>
             </div>
-            <div class="flex flex-col gap-2 text-right">
-                <a href="{% url 'editar_servico' s.pk %}" class="text-xs font-bold text-blue-600">EDITAR</a>
-                <a href="{% url 'excluir_servico' s.pk %}" class="text-xs font-bold text-red-500">EXCLUIR</a>
+
+            <div class="mt-4 flex flex-wrap gap-2">
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">💳 Crédito até 4x</span>
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">🏧 Débito</span>
+                <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium">⚡ Pix</span>
+            </div>
+
+            <div class="mt-4 flex gap-2">
+                <button onclick="abrirModal('{{ servico.id }}', '{{ servico.nome|escapejs }}', '{{ servico.preco }}')"
+                   class="flex-1 bg-amber-500 text-white text-center py-2 rounded-lg hover:bg-amber-600 transition font-medium">
+                    Pedir
+                </button>
+                {% if user.is_staff %}
+                    <a href="{% url 'editar_servico' servico.id %}"
+                       class="bg-gray-200 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-300 transition">✏️</a>
+                    <a href="{% url 'excluir_servico' servico.id %}"
+                       class="bg-red-100 text-red-600 px-3 py-2 rounded-lg hover:bg-red-200 transition">🗑️</a>
+                {% endif %}
             </div>
         </div>
-    {% empty %}
-        <div class="text-center py-10 border-2 border-dashed border-gray-200 rounded-2xl">
-            <p class="text-gray-400">Nenhum serviço cadastrado.</p>
+        {% empty %}
+        <div class="col-span-full text-center py-12 text-gray-500">
+            Nenhum serviço cadastrado ainda.
         </div>
-    {% endfor %}
+        {% endfor %}
+    </div>
 </div>
+
+<!-- MODAL DE CARTÕES REALISTAS -->
+<div id="cartaoModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-gray-800">💳 Selecione a forma de pagamento</h3>
+            <button onclick="fecharModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+        <p class="text-sm text-gray-600 mb-4" id="modalServicoInfo"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6" id="cartoesContainer">
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <button onclick="fecharModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Cancelar</button>
+            <button id="btnPagar" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Continuar com este cartão
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .cartao-item {
+        cursor: pointer;
+        border: 2px solid transparent;
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        position: relative;
+        color: white;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2), 0 3px 6px rgba(0,0,0,0.15);
+        overflow: hidden;
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+    .cartao-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.25), 0 5px 10px rgba(0,0,0,0.2);
+    }
+    .cartao-item.selecionado {
+        border-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(255,255,255,0.8), 0 0 0 6px rgba(59,130,246,0.5);
+    }
+    .cartao-conteudo { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; }
+    .cartao-chip {
+        width: 45px; height: 32px;
+        background: linear-gradient(135deg, #ffd700, #b8860b);
+        border-radius: 6px;
+        margin-bottom: 1rem;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), 0 1px 2px rgba(255,255,255,0.3);
+        position: relative;
+    }
+    .cartao-chip::after {
+        content: '';
+        position: absolute;
+        top: 50%; left: 5px; right: 5px;
+        height: 2px;
+        background: rgba(0,0,0,0.3);
+    }
+    .cartao-numero {
+        font-family: 'Courier New', monospace;
+        font-size: 1.4rem;
+        letter-spacing: 4px;
+        text-shadow: 0 2px 3px rgba(0,0,0,0.4);
+        margin-bottom: 1.2rem;
+        word-spacing: 8px;
+    }
+    .cartao-dados { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; }
+    .cartao-titular { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+    .cartao-validade { font-size: 0.7rem; opacity: 0.85; letter-spacing: 0.5px; }
+    .cartao-bandeira-logo { position: absolute; top: 1.2rem; right: 1.2rem; font-size: 1.8rem; font-weight: 800; z-index: 2; text-shadow: 0 2px 3px rgba(0,0,0,0.3); letter-spacing: 1px; opacity: 0.95; }
+    .cartao-tipo { font-size: 0.7rem; background: rgba(255,255,255,0.25); padding: 3px 10px; border-radius: 999px; text-transform: uppercase; backdrop-filter: blur(3px); font-weight: 500; }
+    .visa { background: linear-gradient(145deg, #1a56db 0%, #0d47a1 100%); }
+    .mastercard { background: linear-gradient(145deg, #ea580c 0%, #b91c1c 100%); }
+    .nubank { background: linear-gradient(145deg, #7c3aed 0%, #4c1d95 100%); }
+    .mercadopago { background: linear-gradient(145deg, #0284c7 0%, #0369a1 100%); }
+    .elo { background: linear-gradient(145deg, #f97316 0%, #dc2626 100%); }
+    .hipercard { background: linear-gradient(145deg, #dc2626 0%, #991b1b 100%); }
+</style>
+
+<script>
+    const cartoesSimulados = [
+        { id: 'visa1', bandeira: 'Visa', classe: 'visa', titular: 'NOME DO TITULAR', numero: '•••• 4000', validade: '12/28', tipo: 'credito', logo: 'VISA' },
+        { id: 'mastercard1', bandeira: 'Mastercard', classe: 'mastercard', titular: 'NOME DO TITULAR', numero: '•••• 5200', validade: '08/27', tipo: 'credito', logo: 'MC' },
+        { id: 'nubank1', bandeira: 'Nubank', classe: 'nubank', titular: 'NOME DO TITULAR', numero: '•••• 4022', validade: '03/29', tipo: 'credito', logo: 'NU' },
+        { id: 'mercadopago1', bandeira: 'Mercado Pago', classe: 'mercadopago', titular: 'NOME DO TITULAR', numero: '•••• 3782', validade: '11/26', tipo: 'credito', logo: 'MP' },
+        { id: 'elo1', bandeira: 'Elo', classe: 'elo', titular: 'NOME DO TITULAR', numero: '•••• 5067', validade: '06/28', tipo: 'debito', logo: 'ELO' },
+        { id: 'hipercard1', bandeira: 'Hipercard', classe: 'hipercard', titular: 'NOME DO TITULAR', numero: '•••• 6062', validade: '09/27', tipo: 'credito', logo: 'HC' }
+    ];
+
+    let servicoSelecionado = null;
+    let cartaoSelecionado = null;
+
+    function abrirModal(servicoId, servicoNome, servicoPreco) {
+        servicoSelecionado = servicoId;
+        document.getElementById('modalServicoInfo').innerHTML = `<strong>${servicoNome}</strong> – R$ ${servicoPreco}`;
+        const container = document.getElementById('cartoesContainer');
+        container.innerHTML = '';
+        cartoesSimulados.forEach(cartao => {
+            const div = document.createElement('div');
+            div.className = `cartao-item ${cartao.classe}`;
+            div.onclick = () => selecionarCartao(div, cartao);
+            div.innerHTML = `
+                <div class="cartao-bandeira-logo">${cartao.logo}</div>
+                <div class="cartao-conteudo">
+                    <div>
+                        <div class="cartao-chip"></div>
+                        <div class="cartao-numero mt-3">${cartao.numero}</div>
+                    </div>
+                    <div class="cartao-dados">
+                        <div>
+                            <div class="cartao-titular">${cartao.titular}</div>
+                            <div class="cartao-validade">Validade ${cartao.validade}</div>
+                        </div>
+                        <span class="cartao-tipo">${cartao.tipo === 'credito' ? 'Crédito' : 'Débito'}</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+        document.getElementById('cartaoModal').classList.remove('hidden');
+        document.getElementById('btnPagar').disabled = true;
+        cartaoSelecionado = null;
+    }
+
+    function selecionarCartao(elemento, cartao) {
+        document.querySelectorAll('.cartao-item').forEach(el => el.classList.remove('selecionado'));
+        elemento.classList.add('selecionado');
+        cartaoSelecionado = cartao;
+        document.getElementById('btnPagar').disabled = false;
+    }
+
+    function fecharModal() {
+        document.getElementById('cartaoModal').classList.add('hidden');
+        servicoSelecionado = null;
+        cartaoSelecionado = null;
+    }
+
+    document.getElementById('btnPagar').addEventListener('click', async function() {
+        if (cartaoSelecionado && servicoSelecionado) {
+            this.disabled = true;
+            this.textContent = 'Gerando comprovante...';
+            try {
+                const response = await fetch('/gerar-comprovante/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        servico_id: servicoSelecionado,
+                        cartao: {
+                            bandeira: cartaoSelecionado.bandeira,
+                            titular: cartaoSelecionado.titular,
+                            numero: cartaoSelecionado.numero,
+                            validade: cartaoSelecionado.validade,
+                            tipo: cartaoSelecionado.tipo
+                        }
+                    })
+                });
+                if (!response.ok) throw new Error('Erro ao gerar PDF');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `comprovante_petflow_${servicoSelecionado}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+                fecharModal();
+                window.location.href = `/agendamentos/novo/?servico=${servicoSelecionado}`;
+            } catch (error) {
+                alert('Erro ao gerar comprovante. Tente novamente.');
+                this.disabled = false;
+                this.textContent = 'Continuar com este cartão';
+            }
+        }
+    });
+
+    document.getElementById('cartaoModal').addEventListener('click', function(e) {
+        if (e.target === this) fecharModal();
+    });
+</script>
 {% endblock %}

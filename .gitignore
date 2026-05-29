@@ -1,4 +1,7 @@
-templates_backup_*/
 __pycache__/
 *.pyc
-db.sqlite3
+*.pyo
+*.bak
+*.sqlite3
+media/
+*.pdf

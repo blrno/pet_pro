@@ -1,0 +1,88 @@
+{% extends 'core/base.html' %}
+{% block title %}Meus Pagamentos | PetFlow{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto p-6">
+    <h1 class="text-2xl font-bold text-gray-800 mb-2">💳 Histórico de Pagamentos</h1>
+    <p class="text-sm text-gray-500 mb-6">Consulte os serviços adquiridos e os comprovantes emitidos.</p>
+
+    {% if agendamentos %}
+    <div class="bg-white rounded-2xl shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left">
+                <thead class="bg-gray-50 border-b">
+                    <tr>
+                        <th class="py-3 px-4 text-xs font-semibold text-gray-600 uppercase">Data</th>
+                        <th class="py-3 px-4 text-xs font-semibold text-gray-600 uppercase">Pet</th>
+                        <th class="py-3 px-4 text-xs font-semibold text-gray-600 uppercase">Serviço</th>
+                        <th class="py-3 px-4 text-xs font-semibold text-gray-600 uppercase">Valor</th>
+                        <th class="py-3 px-4 text-xs font-semibold text-gray-600 uppercase">Pagamento</th>
+                        <th class="py-3 px-4 text-xs font-semibold text-gray-600 uppercase">Status</th>
+                        <th class="py-3 px-4 text-xs font-semibold text-gray-600 uppercase">Comprovante</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for agendamento in agendamentos %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="py-3 px-4 text-sm text-gray-800">{{ agendamento.data|date:"d/m/Y" }}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800">{{ agendamento.pet.nome }}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800">{{ agendamento.servico.nome }}</td>
+                        <td class="py-3 px-4 text-sm font-medium text-gray-900">R$ {{ agendamento.servico.preco }}</td>
+                        <td class="py-3 px-4 text-sm">
+                            <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs">
+                                {{ agendamento.get_forma_pagamento_display }}
+                                {% if agendamento.parcelas > 1 %} ({{ agendamento.parcelas }}x){% endif %}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-sm">
+                            <span class="px-2 py-1 rounded-full text-xs font-medium
+                                {% if agendamento.status == 'concluido' %}bg-green-100 text-green-700
+                                {% elif agendamento.status == 'cancelado' %}bg-red-100 text-red-700
+                                {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                                {{ agendamento.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-sm">
+                            <button onclick="reemitirComprovante({{ agendamento.id }})"
+                                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-lg text-xs transition">
+                                📄 Reemitir
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-2xl shadow p-10 text-center">
+        <p class="text-gray-400 text-lg mb-2">📭 Nenhum pagamento encontrado</p>
+        <p class="text-sm text-gray-500">Seus agendamentos aparecerão aqui após a confirmação.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal de reemissão (apenas baixa o PDF) -->
+<script>
+    async function reemitirComprovante(agendamentoId) {
+        try {
+            const resp = await fetch('/reemitir-comprovante/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ agendamento_id: agendamentoId })
+            });
+            if (!resp.ok) throw new Error('Erro ao gerar PDF');
+            const blob = await resp.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `comprovante_petflow_${agendamentoId}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (e) {
+            alert('Erro ao reemitir comprovante.');
+        }
+    }
+</script>
+{% endblock %}

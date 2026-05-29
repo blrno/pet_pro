@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-800">Meus Cartões</h1>
+    <p class="text-sm text-gray-500">Gerencie seus cartões de pagamento</p>
+</div>
+
+<a href="{% url 'adicionar_cartao' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition mb-6">
+    <i class="fas fa-plus mr-2"></i> Adicionar Cartão
+</a>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for cartao in cartoes %}
+    <div class="relative overflow-hidden rounded-xl shadow-md border border-gray-200 bg-white hover:shadow-lg transition">
+        <div class="h-2 {% if cartao.bandeira == 'Visa' %}bg-blue-800{% elif cartao.bandeira == 'Mastercard' %}bg-red-500{% elif cartao.bandeira == 'Nubank' %}bg-purple-700{% else %}bg-blue-500{% endif %}"></div>
+        <div class="p-5">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <span class="text-lg font-bold text-gray-800">{{ cartao.bandeira }}</span>
+                    <span class="text-xs text-gray-500 ml-1">({{ cartao.tipo|capfirst }})</span>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fas fa-credit-card text-gray-500"></i>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <div>
+                    <p class="text-xs text-gray-400 uppercase">Titular</p>
+                    <p class="text-sm font-medium text-gray-700">{{ cartao.nome_titular }}</p>
+                </div>
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase">Número</p>
+                        <p class="text-sm font-mono text-gray-700">•••• {{ cartao.numero_final }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase">Validade</p>
+                        <p class="text-sm font-medium text-gray-700">{{ cartao.validade }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full">
+        <div class="bg-white rounded-xl border-2 border-dashed border-gray-300 p-10 text-center">
+            <div class="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                <i class="fas fa-credit-card text-2xl text-gray-400"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-600 mb-1">Nenhum cartão cadastrado</h3>
+            <p class="text-sm text-gray-400 mb-4">Adicione um cartão para usar nos pagamentos</p>
+            <a href="{% url 'adicionar_cartao' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
+                <i class="fas fa-plus mr-2"></i> Adicionar Cartão
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

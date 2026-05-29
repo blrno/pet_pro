@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
 from . import gemini_views
+from . import views_checkout
 
 urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
@@ -39,4 +40,17 @@ urlpatterns = [
 
     # Verificação de disponibilidade de username (AJAX)
     path('check-username/', views.check_username, name='check_username'),
+
+    # Checkout e comprovante PDF
+    # path('checkout/', views_checkout.checkout, name='checkout'),
+    path('agendamentos/comprovante/<int:pk>/', views_checkout.comprovante_agendamento, name='comprovante_agendamento'),
+
+    # Pagamentos
+    path('pagamentos/', views.pagamentos, name='pagamentos'),
+
+    # Cartões do cliente
+    path('meus-cartoes/', views.meus_cartoes, name='meus_cartoes'),
+    path('meus-cartoes/adicionar/', views.adicionar_cartao, name='adicionar_cartao'),
+    path("gerar-comprovante/", views.gerar_comprovante_pdf, name="gerar_comprovante_pdf"),
+    path("reemitir-comprovante/", views.reemitir_comprovante, name="reemitir_comprovante"),
 ]

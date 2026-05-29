@@ -1,19 +1,109 @@
 {% extends 'core/base.html' %}
+{% block title %}Novo Agendamento | PetFlow{% endblock %}
 {% block content %}
-<div class="mb-8">
-    <h1 class="text-3xl font-extrabold text-gray-900">Novo Agendamento</h1>
-</div>
-<div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-    <form method="post" class="space-y-5">
+<div class="max-w-2xl mx-auto p-6">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6">📅 Novo Agendamento</h1>
+
+    <form method="post" class="bg-white rounded-2xl shadow-sm p-6 space-y-4">
         {% csrf_token %}
-        {% for field in form %}
+
+        <!-- Pet (campo de texto normal) -->
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}<p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>{% endif %}
+            <label for="id_pet_nome" class="block text-sm font-medium text-gray-700 mb-1">Nome do Pet</label>
+            {{ form.pet_nome }}
+            {% for error in form.pet_nome.errors %}<p class="text-red-500 text-xs mt-1">{{ error }}</p>{% endfor %}
         </div>
-        {% endfor %}
-        <button type="submit" class="w-full bg-blue-600 text-white py-2.5 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-200">Salvar</button>
+
+        <!-- Serviço -->
+        <div>
+            <label for="id_servico" class="block text-sm font-medium text-gray-700 mb-1">Serviço</label>
+            {{ form.servico }}
+        </div>
+
+        <!-- Data e Hora lado a lado -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="id_data" class="block text-sm font-medium text-gray-700 mb-1">Data</label>
+                {{ form.data }}
+            </div>
+            <div>
+                <label for="id_hora" class="block text-sm font-medium text-gray-700 mb-1">Hora</label>
+                <select name="hora" id="id_hora" required
+                        class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    <option value="">Selecione um horário</option>
+                    <option value="08:00">08:00</option>
+                    <option value="08:30">08:30</option>
+                    <option value="09:00">09:00</option>
+                    <option value="09:30">09:30</option>
+                    <option value="10:00">10:00</option>
+                    <option value="10:30">10:30</option>
+                    <option value="11:00">11:00</option>
+                    <option value="11:30">11:30</option>
+                    <option value="12:00">12:00</option>
+                    <option value="12:30">12:30</option>
+                    <option value="13:00">13:00</option>
+                    <option value="13:30">13:30</option>
+                    <option value="14:00">14:00</option>
+                    <option value="14:30">14:30</option>
+                    <option value="15:00">15:00</option>
+                    <option value="15:30">15:30</option>
+                    <option value="16:00">16:00</option>
+                    <option value="16:30">16:30</option>
+                    <option value="17:00">17:00</option>
+                    <option value="17:30">17:30</option>
+                    <option value="18:00">18:00</option>
+                </select>
+                {% if form.hora.errors %}<p class="text-red-500 text-xs mt-1">{{ form.hora.errors.0 }}</p>{% endif %}
+            </div>
+        </div>
+
+        <!-- Status, Pagamento, Parcelas -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label for="id_status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                {{ form.status }}
+            </div>
+            <div>
+                <label for="id_forma_pagamento" class="block text-sm font-medium text-gray-700 mb-1">Pagamento</label>
+                {{ form.forma_pagamento }}
+            </div>
+            <div id="parcelas-wrapper">
+                <label for="id_parcelas" class="block text-sm font-medium text-gray-700 mb-1">Parcelas</label>
+                {{ form.parcelas }}
+            </div>
+        </div>
+
+        <!-- Observação -->
+        <div>
+            <label for="id_observacao" class="block text-sm font-medium text-gray-700 mb-1">Observação</label>
+            {{ form.observacao }}
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-4">
+            <a href="{% url 'lista_agendamentos' %}" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Cancelar</a>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Agendar</button>
+        </div>
     </form>
 </div>
+
+<script>
+    // Controla a exibição de parcelas
+    const formaSelect = document.querySelector('select[name="forma_pagamento"]');
+    const parcelasWrapper = document.getElementById('parcelas-wrapper');
+
+    function toggleParcelas() {
+        if (formaSelect && parcelasWrapper) {
+            if (formaSelect.value === 'credito') {
+                parcelasWrapper.style.display = 'block';
+            } else {
+                parcelasWrapper.style.display = 'none';
+                document.querySelector('select[name="parcelas"]').value = '1';
+            }
+        }
+    }
+    if (formaSelect) {
+        formaSelect.addEventListener('change', toggleParcelas);
+        toggleParcelas();
+    }
+</script>
 {% endblock %}
